@@ -1,0 +1,741 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Lineare Funktionen Übung</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<style>
+/* Layout: Übungsblatt als Spalte mit Teilaufgaben; Koordinatensystem steht rechts daneben, auf dem Handy darüber */
+:root{
+  --bg:#edf0f5; --sheet:#ffffff; --ink:#1b2640; --muted:#5a6580; --line:#d3d9e5; --grid:#e3e8f0; --axis:#1b2640;
+  --f:#2461c8; --g:#cf352d; --v:#7a3db8; --ok:#17803f; --okbg:#e2f3e8; --bad:#b1261b; --badbg:#fdebe9; --part:#8f5600; --partbg:#fff2d9;
+  --accent:#1b2640; --accent-ink:#ffffff; --field:#ffffff; --solbg:#f4f6fa;
+  --serif:"STIX Two Text","Times New Roman",serif; --sans:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11151e; --sheet:#1a2030; --ink:#e8ecf5; --muted:#9ba6bf; --line:#2d364c; --grid:#262e42; --axis:#cfd7e8;
+  --f:#6ea8ff; --g:#ff7f74; --v:#c59bff; --ok:#62d18c; --okbg:#173325; --bad:#ff9288; --badbg:#3b1e1c; --part:#f2b65c; --partbg:#3a2c12;
+  --accent:#e8ecf5; --accent-ink:#11151e; --field:#222a3e; --solbg:#212940; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11151e; --sheet:#1a2030; --ink:#e8ecf5; --muted:#9ba6bf; --line:#2d364c; --grid:#262e42; --axis:#cfd7e8;
+  --f:#6ea8ff; --g:#ff7f74; --v:#c59bff; --ok:#62d18c; --okbg:#173325; --bad:#ff9288; --badbg:#3b1e1c; --part:#f2b65c; --partbg:#3a2c12;
+  --accent:#e8ecf5; --accent-ink:#11151e; --field:#222a3e; --solbg:#212940; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;
+  padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2{font-family:var(--sans);text-wrap:balance;margin:0}
+h1{font-size:clamp(1.5rem,4.5vw,2.1rem);line-height:1.15}
+h2{font-size:1.35rem}
+p{margin:0}
+.kicker{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+header{display:flex;flex-direction:column;gap:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.bar label{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:.95rem}
+.score{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.score small{display:block;font-weight:400;color:var(--muted);text-align:right}
+select,input[type=text]{font:inherit;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:6px;padding:5px 8px;min-width:0}
+select{max-width:100%}
+input[type=text]{width:4.6em;text-align:center;font-family:var(--serif);font-size:1.08rem}
+input[type=text]:focus,select:focus,.btn:focus-visible,.choice input:focus-visible+span{outline:3px solid var(--f);outline-offset:1px}
+.btn{font:inherit;font-weight:700;cursor:pointer;border-radius:8px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);padding:7px 16px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:hover{filter:brightness(1.12)}
+.task{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:20px max(16px,3vw);display:flex;flex-direction:column;gap:16px}
+.a1grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media (min-width:780px){.a1grid{grid-template-columns:minmax(0,1fr) 370px}.graph{position:sticky;top:16px;align-self:start}}
+.col{display:flex;flex-direction:column;gap:22px;min-width:0}
+.sub{display:grid;grid-template-columns:1.8rem minmax(0,1fr);gap:8px}
+.lt{font-weight:700}
+.sb{display:flex;flex-direction:column;gap:10px;min-width:0}
+.sh{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.be{color:var(--muted);font-size:.85rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.row .nm{font-family:var(--serif);font-size:1.12rem;min-width:1.6em}
+.pt{display:inline-flex;align-items:center;gap:6px;font-family:var(--serif);font-size:1.25rem}
+.eq{font-family:var(--serif);font-size:1.25rem;background:var(--solbg);border-radius:8px;padding:8px 14px;align-self:flex-start}
+.fn-f{color:var(--f);font-weight:700}.fn-g{color:var(--g);font-weight:700}
+.act{display:flex;flex-wrap:wrap;gap:8px}
+.fb{border-radius:8px;padding:8px 12px;font-size:.95rem;display:flex;flex-direction:column;gap:3px}
+.fb.ok{background:var(--okbg);color:var(--ok)}.fb.part{background:var(--partbg);color:var(--part)}.fb.bad{background:var(--badbg);color:var(--bad)}
+.fb b{font-variant-numeric:tabular-nums}
+.sol{background:var(--solbg);border-left:4px solid var(--muted);border-radius:0 8px 8px 0;padding:10px 14px;font-family:var(--serif);font-size:1.08rem;display:flex;flex-direction:column;gap:4px}
+.sol .lead{font-family:var(--sans);font-size:.9rem;color:var(--muted)}
+.choice{display:inline-flex;align-items:center;gap:6px;cursor:pointer;min-height:40px}
+.end{text-decoration:underline double;text-underline-offset:3px}
+.choice input{accent-color:var(--accent);width:1.1rem;height:1.1rem;margin:0}
+.choices{display:flex;flex-wrap:wrap;gap:8px 20px}
+.choices.col1{flex-direction:column}
+.graph{display:flex;flex-direction:column;gap:6px;min-width:0}
+.graph svg,.plot2 svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:18px;font-size:.9rem;color:var(--muted)}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+table.tab{border-collapse:collapse;font-variant-numeric:tabular-nums;align-self:flex-start}
+.tab th,.tab td{border:1px solid var(--axis);padding:4px 22px;text-align:center}
+.tab th{background:var(--solbg)}
+.plot2{display:flex;flex-direction:column;gap:8px;max-width:560px}
+.plot2 svg{touch-action:manipulation;cursor:crosshair;background:var(--sheet);border-radius:6px}
+.hint{color:var(--muted);font-size:.9rem}
+footer{color:var(--muted);font-size:.85rem;text-align:center}
+@media (prefers-reduced-motion:no-preference){.fb,.sol{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(-3px)}}}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;font-size:.82em;margin:0 .12em}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .18em}
+.frac>span:last-child{padding:0 .18em}
+.eq{font-size:1.35rem}
+input.wide{width:9em;text-align:left}
+.tabwrap{overflow-x:auto;max-width:100%}
+.tab th{font-weight:700}
+.tab td input{width:3.7em;padding:5px 4px}
+.tab th,.tab td{padding:6px 8px}
+.tab .pt{font-size:1.05rem;gap:3px}
+.pair2{display:flex;flex-wrap:wrap;gap:18px 28px}
+.mini{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.mini>div:first-child{width:230px;max-width:100%}
+.mini svg{width:100%;height:auto;display:block}
+.fn-f{color:var(--f);font-weight:700}.fn-g{color:var(--g);font-weight:700}
+sub{font-size:.7em;line-height:0}
+.tools{border:1px dashed var(--line);border-radius:8px;padding:8px 10px;font-size:.95rem}
+.tools summary{cursor:pointer;font-weight:700}
+.tools[open] summary{margin-bottom:8px}
+.tools>*+*{margin-top:8px}
+.fracin{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-size:1.2rem}
+.fracin .st{display:inline-flex;flex-direction:column;align-items:stretch;width:7.6em}
+.fracin .fl{display:flex;align-items:center;gap:6px}
+.fi{display:inline-flex;flex-direction:column;align-items:stretch;width:4.6em;vertical-align:middle}
+.fi input{width:100%;text-align:center;padding:3px 4px}
+.fi .fbar{height:2px;background:currentColor;margin:3px 0}
+.hstep>b{display:block;margin-bottom:4px}
+.hstep .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fracin .sg{display:inline-flex;flex-direction:column;gap:2px;font-family:var(--sans)}
+.fracin .bar{height:2px;background:currentColor;margin:4px 0}
+.fracin input{width:3.4em;padding:3px 4px}
+.fracin .ar{font-family:var(--sans);font-size:1.3rem;font-weight:700;color:var(--v);min-width:1.3em;text-align:center}
+@media (max-width:779px){.a1grid>.graph{order:-1}}
+@media (max-width:520px){.tab th,.tab td{padding:4px 3px;font-size:.9rem}.tab td input{width:2.9em;padding:4px 2px}.tab .pt{font-size:.95rem;gap:2px}}
+@media (max-width:520px){table.stack,.stack tbody,.stack tr,.stack td,.stack th{display:block;border:0}.stack tr:first-child{display:none}.stack tr{border:1px solid var(--axis);border-radius:8px;margin-bottom:8px;padding:6px 10px}.stack th{background:none;padding:2px 0;font-size:1.05rem;text-align:left}.stack td{padding:3px 0;text-align:left;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.stack td::before{content:attr(data-l);flex:0 0 8.6em;color:var(--muted);font-size:.9rem}.tab.stack td input{width:3.6em}.tab.stack .pt{font-size:1.05rem}}
+</style>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="kicker">Klassenstufe 8 · Übung zur Leistungskontrolle</p>
+      <h1>Lineare Funktionen</h1>
+    </div>
+    <div class="bar">
+      <button class="btn" id="newBtn" type="button">Neue Übung</button>
+      <label for="lvl">Niveau
+        <select id="lvl"><option value="1">Stufe 1: ganze Zahlen</option><option value="2">Stufe 2: gebrochene Zahlen</option><option value="3">Stufe 3: gemischt</option></select>
+      </label>
+      <div class="score" id="score" aria-live="polite"></div>
+    </div>
+    <p class="hint">Brüche gibst du so ein: 1/2 oder −1/2. Dezimalzahlen schreibst du mit Komma oder Punkt.</p>
+  </header>
+  <main id="app" class="wrap" style="gap:20px"></main>
+  <div class="bar">
+    <button class="btn" id="allBtn" type="button">Alles prüfen</button>
+    <button class="btn ghost" id="newBtn2" type="button">Neue Übung</button>
+  </div>
+  <footer>Jede Übung wird zufällig erzeugt. Mit einer neuen Übung bekommst du andere Funktionen.</footer>
+</div>
+<script>
+(function(){
+'use strict';
+var MINUS='−';
+function $(id){return document.getElementById(id);}
+function R(x){return Math.round(x*1e6)/1e6;}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(0,i),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function fmtAbs(n){return String(R(Math.abs(n))).replace('.',',');}
+function fmt(n){n=R(n);return (n<0?MINUS:'')+fmtAbs(n);}
+function sb(i){return '<sub>'+i+'</sub>';}
+
+/* Eingaben lesen: Zahlen, Dezimalzahlen mit Komma, Brüche */
+var UF={'½':'(1/2)','¼':'(1/4)','¾':'(3/4)','⅓':'(1/3)','⅔':'(2/3)'};
+function norm(s){
+  s=String(s||'').toLowerCase().replace(/[−–—]/g,'-').replace(/\s+/g,'').replace(/,/g,'.').replace(/[·*×⋅]/g,'');
+  return s.replace(/[½¼¾⅓⅔]/g,function(c){return UF[c];});
+}
+function numStr(c){
+  if(c.charAt(0)==='+')c=c.slice(1);
+  if(c.charAt(0)==='-'&&c.charAt(1)==='(')return -numStr(c.slice(1));
+  c=c.replace(/^\((.*)\)$/,'$1');
+  var m=/^(-?\d*\.?\d+)$/.exec(c);if(m)return Number(m[1]);
+  m=/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/.exec(c);if(m&&Number(m[2])!==0)return Number(m[1])/Number(m[2]);
+  return NaN;
+}
+function parseNum(s){return numStr(norm(s));}
+function parseLin(str){
+  var s=norm(str).replace(/^[a-z][0-9₀-₉]*(\(x\))?=/,'');
+  var terms=[],cur='',depth=0,i,ch;
+  for(i=0;i<s.length;i++){ch=s.charAt(i);
+    if(ch==='(')depth++;if(ch===')')depth--;
+    if((ch==='+'||ch==='-')&&depth===0&&cur!==''&&!/[\/(]$/.test(cur)){terms.push(cur);cur='';}
+    cur+=ch;}
+  if(cur!=='')terms.push(cur);
+  if(!terms.length)return null;
+  var m=0,n=0,k;
+  for(k=0;k<terms.length;k++){var t=terms[k],sign=1,v;
+    if(t.charAt(0)==='+')t=t.slice(1);else if(t.charAt(0)==='-'){sign=-1;t=t.slice(1);}
+    if(t==='')return null;
+    if(t.indexOf('x')>=0){
+      if(t.split('x').length!==2)return null;
+      var after=t.slice(t.indexOf('x')+1);if(after!==''&&after.charAt(0)!=='/')return null;
+      var c=t.replace('x','');
+      if(c==='')v=1;else if(c.charAt(0)==='/')v=1/numStr(c.slice(1));else v=numStr(c);
+      if(!isFinite(v))return null;m+=sign*v;
+    }else{v=numStr(t);if(!isFinite(v))return null;n+=sign*v;}
+  }
+  return {m:m,n:n};
+}
+function val(id){
+  var e=$(id);if(e)return parseNum(e.value);
+  var z=$(id+'z'),n=$(id+'q');if(!z)return NaN;
+  if(n.value.trim()==='')return parseNum(z.value);
+  var a=parseNum(z.value),b=parseNum(n.value);
+  return (isNaN(a)||isNaN(b)||b===0)?NaN:a/b;
+}
+
+/* Funktionen: m = p/q (Bruch), n (Dezimalzahl), show = Darstellung von m, swap = y = n + mx */
+var INTM=[1,2,3,-1,-2,-3].map(function(p){return {p:p,q:1};});
+var FRM=[[1,2],[-1,2],[3,2],[-3,2],[1,3],[-1,3],[2,3],[-2,3]].map(function(a){return {p:a[0],q:a[1]};});
+var INTN=[-3,-2,-1,1,2,3],FRN=[-2.5,-1.5,-0.5,0.5,1.5,2.5];
+function mv(F){return F.p/F.q;}
+function okGraph(m,n){
+  if(Math.abs(n)>3.5)return false;
+  if(m.p===0)return true;
+  return Math.abs(n+m.p)<=3.5;
+}
+function mkFn(lvl,o){
+  o=o||{};
+  for(var t=0;t<400;t++){
+    var mp,np;
+    if(lvl===1){mp=INTM;}else if(lvl===2){mp=FRM;}else{mp=Math.random()<0.5?INTM:FRM;}
+    np=Math.random()<0.5?INTN:FRN;
+    var m,n=pick(np);
+    if(o.sign===0)m={p:0,q:1};else{m=pick(mp);if(o.sign&&(m.p>0?1:-1)!==o.sign)continue;}
+    if(o.n0)n=0;
+    if(!okGraph(m,n))continue;
+    return {p:m.p,q:m.q,n:n,show:m.q===1?'int':(m.q===2&&Math.random()<0.5?'dec':'frac'),swap:lvl>1&&Math.random()<0.5};
+  }
+  return {p:1,q:1,n:1,show:'int',swap:false};
+}
+function sameLine(a,b){return a.p*b.q===b.p*a.q&&a.n===b.n;}
+function sameSlope(a,b){return a.p*b.q===b.p*a.q;}
+
+/* Darstellung */
+function fracH(a,b){return '<span class="frac"><span>'+a+'</span><span>'+b+'</span></span>';}
+function mBody(F){
+  var a=Math.abs(F.p);
+  if(F.q===1)return (a===1?'':String(a))+'x';
+  if(F.show==='dec')return fmtAbs(a/F.q)+'x';
+  return fracH(a,F.q)+'x';
+}
+function eqHtml(F,name,forceStd){
+  var neg=F.p<0,nb=mBody(F),nn=F.n<0,nv=fmtAbs(F.n),swap=F.swap&&!forceStd,s;
+  if(F.p===0)s=(nn?MINUS:'')+nv;
+  else if(F.n===0)s=(neg?MINUS:'')+nb;
+  else if(!swap)s=(neg?MINUS:'')+nb+' '+(nn?MINUS:'+')+' '+nv;
+  else s=(nn?MINUS:'')+nv+' '+(neg?MINUS:'+')+' '+nb;
+  return name+'(x) = '+s;
+}
+function mSigned(F){
+  var a=Math.abs(F.p),b;
+  if(F.q===1)b=String(a);else if(F.show==='dec')b=fmtAbs(a/F.q);else b=fracH(a,F.q);
+  return (F.p<0?MINUS:'')+b;
+}
+function mCoef(F){var s=mSigned(F);return F.p<0?'('+s+')':s;}
+function xsFor(F){
+  var cand=[],k;for(k=-2;k<=2;k++)cand.push(k*F.q);
+  return shuffle(cand).slice(0,3).sort(function(a,b){return a-b;});
+}
+function pointQ(F){
+  if(Math.abs(F.n+F.p)<=3.5)return {x:F.q,y:R(F.n+F.p),dir:'rechts'};
+  return {x:-F.q,y:R(F.n-F.p),dir:'links'};
+}
+
+/* Zustand und Aufgabengenerator */
+var state={lvl:1,res:{}};
+function genAll(){
+  var L=state.lvl,i;
+  var f=mkFn(L);state.a1={f:f,xs:xsFor(f)};
+  var types=shuffle(['steigend','fallend','konstant']).slice(0,2);
+  state.a2={g:types.map(function(t){return {t:t,F:mkFn(L,{sign:t==='steigend'?1:(t==='fallend'?-1:0)})};})};
+  var f3,g3;
+  for(i=0;i<200;i++){f3=mkFn(L);g3=mkFn(L);if(!sameLine(f3,g3))break;}
+  state.a3={f:f3,g:g3,pts:{f:[],g:[]},sol:{f:false,g:false},tri:{f:null,g:null}};
+  for(i=0;i<400;i++){
+    var sc=pick(['g1','g2','none']);
+    var g1=mkFn(L,{n0:sc==='g1'}),g2=mkFn(L,{n0:sc==='g2'});
+    if(sameSlope(g1,g2))continue;
+    var dir=pick(['unten','oben']),amts=L===1?[1,2,3]:(L===2?[0.5,1.5,2.5]:[0.5,1,1.5,2,2.5]),d=pick(amts);
+    var n2=R(g1.n+(dir==='oben'?d:-d));
+    if(!okGraph({p:g1.p,q:g1.q},n2))continue;
+    state.a4={g1:g1,g2:g2,sc:sc,dir:dir,d:d,n2:n2,pts:[],sol:false,tri:{g1:null,g2:null},mark:{g1:false,g2:false}};
+    break;
+  }
+}
+
+/* Koordinatensystem */
+function mkKS(N,U,step,fs){
+  var L=30,T=26;
+  return {N:N,U:U,step:step,L:L,T:T,fs:fs||11,W:L+2*N*U+28,H:T+2*N*U+30,
+    X:function(x){return L+(x+N)*U;},Y:function(y){return T+(N-y)*U;}};
+}
+function ksHead(k,id,style){
+  var s='<svg id="'+id+'" viewBox="0 0 '+k.W+' '+k.H+'" style="'+(style||'')+'" role="img" aria-label="Koordinatensystem">',v,w,N=k.N;
+  for(v=-N;v<=N+1e-9;v+=k.step){v=R(v);w=Math.abs(v-Math.round(v))<1e-9;
+    s+='<line x1="'+k.X(v)+'" y1="'+k.Y(N)+'" x2="'+k.X(v)+'" y2="'+k.Y(-N)+'" stroke="'+(w?'var(--line)':'var(--grid)')+'"/>';
+    s+='<line x1="'+k.X(-N)+'" y1="'+k.Y(v)+'" x2="'+k.X(N)+'" y2="'+k.Y(v)+'" stroke="'+(w?'var(--line)':'var(--grid)')+'"/>';}
+  s+='<line x1="'+k.X(-N)+'" y1="'+k.Y(0)+'" x2="'+(k.X(N)+12)+'" y2="'+k.Y(0)+'" stroke="var(--axis)" stroke-width="1.6"/>';
+  s+='<line x1="'+k.X(0)+'" y1="'+k.Y(-N)+'" x2="'+k.X(0)+'" y2="'+(k.Y(N)-12)+'" stroke="var(--axis)" stroke-width="1.6"/>';
+  s+='<path d="M'+(k.X(N)+14)+' '+k.Y(0)+' l-7 -4 v8z" fill="var(--axis)"/><path d="M'+k.X(0)+' '+(k.Y(N)-14)+' l-4 7 h8z" fill="var(--axis)"/>';
+  s+='<g fill="var(--axis)" font-size="'+k.fs+'" font-family="var(--sans)">';
+  for(v=-N;v<=N;v++){if(v!==0){s+='<text x="'+k.X(v)+'" y="'+(k.Y(0)+15)+'" text-anchor="middle">'+fmt(v)+'</text><text x="'+(k.X(0)-6)+'" y="'+(k.Y(v)+4)+'" text-anchor="end">'+fmt(v)+'</text>';}}
+  s+='<text x="'+(k.X(0)-6)+'" y="'+(k.Y(0)+15)+'" text-anchor="end">0</text><text x="'+(k.X(N)+8)+'" y="'+(k.Y(0)-8)+'" font-style="italic">x</text><text x="'+(k.X(0)+8)+'" y="'+(k.Y(N)-18)+'" font-style="italic">y</text></g>';
+  return s;
+}
+function lineEnds(m,n,N){
+  var c=[],y,x;
+  y=m*(-N)+n;if(Math.abs(y)<=N+1e-9)c.push([-N,y]);
+  y=m*N+n;if(Math.abs(y)<=N+1e-9)c.push([N,y]);
+  if(m!==0){x=(N-n)/m;if(Math.abs(x)<=N+1e-9)c.push([x,N]);x=(-N-n)/m;if(Math.abs(x)<=N+1e-9)c.push([x,-N]);}
+  c.sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});
+  return c.length>=2?[c[0],c[c.length-1]]:null;
+}
+function lnSvg(k,e,col,w,dash){
+  if(!e)return '';
+  return '<line x1="'+k.X(e[0][0]).toFixed(1)+'" y1="'+k.Y(e[0][1]).toFixed(1)+'" x2="'+k.X(e[1][0]).toFixed(1)+'" y2="'+k.Y(e[1][1]).toFixed(1)+'" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
+}
+function fnLine(k,F,col,w,dash){return lnSvg(k,lineEnds(mv(F),F.n,k.N),col,w,dash);}
+function ptsEnds(p,N){
+  if(p.length<2)return null;
+  if(p[0][0]===p[1][0])return [[p[0][0],-N],[p[0][0],N]];
+  var m=(p[1][1]-p[0][1])/(p[1][0]-p[0][0]);
+  return lineEnds(m,p[0][1]-m*p[0][0],N);
+}
+function dotSvg(k,x,y,col,r,ring){
+  return ring?'<circle cx="'+k.X(x)+'" cy="'+k.Y(y)+'" r="'+(r||8)+'" fill="none" stroke="'+col+'" stroke-width="2.2"/>'
+   :'<circle cx="'+k.X(x)+'" cy="'+k.Y(y)+'" r="'+(r||5.5)+'" fill="'+col+'" stroke="var(--sheet)" stroke-width="1.5"/>';
+}
+function labelAt(k,F,txt,col){
+  var e=lineEnds(mv(F),F.n,k.N);if(!e)return '';
+  var x=e[0][0]+0.82*(e[1][0]-e[0][0]),y=e[0][1]+0.82*(e[1][1]-e[0][1]);
+  return '<text x="'+(k.X(x)+7)+'" y="'+(k.Y(y)-8)+'" fill="'+col+'" font-size="17" font-weight="700" font-style="italic" font-family="var(--serif)">'+txt+'</text>';
+}
+function snapAt(k,svg,e){
+  var r=svg.getBoundingClientRect(),sc=svg.viewBox.baseVal.width/r.width;
+  var x=((e.clientX-r.left)*sc-k.L)/k.U-k.N,y=k.N-((e.clientY-r.top)*sc-k.T)/k.U;
+  if(Math.abs(x)>k.N+0.3||Math.abs(y)>k.N+0.3)return null;
+  x=Math.max(-k.N,Math.min(k.N,Math.round(x/k.step)*k.step));y=Math.max(-k.N,Math.min(k.N,Math.round(y/k.step)*k.step));
+  return [R(x),R(y)];
+}
+function togglePt(arr,p,max){
+  for(var i=0;i<arr.length;i++){if(arr[i][0]===p[0]&&arr[i][1]===p[1]){arr.splice(i,1);return;}}
+  if(arr.length>=max)arr.shift();
+  arr.push(p);
+}
+function triSvg(k,T,col){
+  var X1=k.X(T.x1),Y1=k.Y(T.y1),CX=k.X(T.x2),Y2=k.Y(T.y2),s='';
+  var da='stroke="'+col+'" stroke-width="2.4" stroke-dasharray="6 4" fill="none"';
+  s+='<line x1="'+X1+'" y1="'+Y1+'" x2="'+CX+'" y2="'+Y1+'" '+da+'/>';
+  if(T.z!==0){
+    s+='<line x1="'+CX+'" y1="'+Y1+'" x2="'+CX+'" y2="'+Y2+'" '+da+'/>';
+    var sy=T.z>0?-1:1;
+    s+='<path d="M'+(CX-8)+' '+Y1+' L'+(CX-8)+' '+(Y1+sy*8)+' L'+CX+' '+(Y1+sy*8)+'" stroke="'+col+'" stroke-width="1.6" fill="none"/>';
+  }
+  var tx='font-size="14" font-weight="700" fill="'+col+'" font-family="var(--sans)" stroke="var(--sheet)" stroke-width="3" paint-order="stroke"';
+  s+='<text x="'+((X1+CX)/2)+'" y="'+(Y1+(T.z>0?18:-8))+'" text-anchor="middle" '+tx+'>'+fmtAbs(T.nn)+' →</text>';
+  if(T.z!==0)s+='<text x="'+(CX+8)+'" y="'+(((Y1+Y2)/2)+5)+'" text-anchor="start" '+tx+'>'+fmtAbs(T.z)+(T.z>0?' ↑':' ↓')+'</text>';
+  s+='<circle cx="'+X1+'" cy="'+Y1+'" r="8" fill="none" stroke="'+col+'" stroke-width="2.2"/>';
+  return s;
+}
+function helpPanel(pre,fns){
+  var sw=fns.map(function(f,i){return '<label class="choice"><input type="radio" name="hf'+pre+'" value="'+f[0]+'"'+(i?'':' checked')+'><span>'+f[1]+'</span></label>';}).join('');
+  var fi='autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" inputmode="text"';
+  var step1=pre==='4'
+   ?'<div class="hstep"><b>1. y-Achsenabschnitt markieren</b><div class="row"><span class="nm">n =</span><input type="text" '+fi+' id="hy4" aria-label="n"><button class="btn ghost" type="button" data-tri="mark4">Punkt markieren</button></div></div>'
+   :'<div class="hstep"><b>1. y-Achsenabschnitt markieren</b><span class="hint">Setze zuerst den Punkt P(0 | n) auf die y-Achse.</span></div>';
+  return '<details class="tools"><summary>Hilfe: Steigungsdreieck</summary>'
+   +'<div class="choices"><span class="hint">Hilfe für:</span>'+sw+'</div>'
+   +step1
+   +'<div class="hstep"><b>2. Anstieg als Bruch</b><span class="hint">Schreibe m als Bruch. Der Pfeil beim Nenner zeigt immer nach rechts, der Pfeil beim Zähler nach oben (positiv) oder unten (negativ).</span>'
+   +'<div class="fracin"><span>m =</span>'
+   +'<span class="st"><span class="fl"><input type="text" '+fi+' id="hz'+pre+'" aria-label="Zähler"><span class="ar" id="hza'+pre+'">↕</span></span><span class="bar"></span><span class="fl"><input type="text" '+fi+' id="hn'+pre+'" aria-label="Nenner"><span class="ar">→</span></span></span></div></div>'
+   +'<div class="hstep"><b>3. Dreieck vom Punkt P(0 | n) aus</b><div class="act"><button class="btn" type="button" data-tri="draw'+pre+'">Dreieck einzeichnen</button><button class="btn ghost" type="button" data-tri="show'+pre+'">Anzeigen</button><button class="btn ghost" type="button" data-tri="clear'+pre+'">Ausblenden</button></div></div>'
+   +'<span class="hint" id="hfb'+pre+'" role="status"></span></details>';
+}
+function helpFn(pre){var r=document.querySelector('input[name="hf'+pre+'"]:checked');return r?r.value:null;}
+function arrowUpdate(pre){var z=val('hz'+pre),el=$('hza'+pre);if(el)el.textContent=(isNaN(z)||z===0)?'↕':(z>0?'↑':'↓');}
+function helpReset(pre){
+  $('hz'+pre).value='';$('hn'+pre).value='';if($('hy4')&&pre==='4')$('hy4').value='';
+  arrowUpdate(pre);$('hfb'+pre).textContent='';
+}
+function hasN(pre,id,F){
+  if(pre==='3')return state.a3.pts[id].some(function(p){return p[0]===0&&p[1]===F.n;});
+  return !!state.a4.mark[id];
+}
+function triAction(act,pre){
+  var id=helpFn(pre),S=pre==='3'?state.a3:state.a4,F=S[id],fb=$('hfb'+pre),z,nn;
+  function redraw(){if(pre==='3')draw3();else draw4();}
+  if(act==='clear'){S.tri[id]=null;redraw();fb.textContent='';return;}
+  if(act==='mark'){
+    var n=val('hy4');
+    if(isNaN(n)){fb.textContent='Trage den y-Achsenabschnitt n ein.';return;}
+    if(Math.abs(n-F.n)>1e-6){fb.textContent='Das passt nicht. Lies ab, wo der Graph die y-Achse schneidet.';return;}
+    S.mark[id]=true;redraw();fb.textContent='Der Punkt P(0 | '+fmt(F.n)+') ist markiert. Jetzt kannst du das Dreieck nutzen.';return;
+  }
+  if(!hasN(pre,id,F)){fb.textContent=pre==='3'?'Markiere zuerst den y-Achsenabschnitt: Setze den Punkt P(0 | n) auf die y-Achse.':'Markiere zuerst den y-Achsenabschnitt: Trage n ein und klicke auf „Punkt markieren“.';return;}
+  if(act==='show'){
+    z=F.p;nn=F.q;
+    $('hz'+pre).value=fmt(z);$('hn'+pre).value=String(nn);arrowUpdate(pre);
+  }else{
+    z=val('hz'+pre);nn=val('hn'+pre);
+    if(isNaN(z)||isNaN(nn)||nn===0){fb.textContent='Trage Zähler und Nenner ein.';return;}
+    if(nn<0){fb.textContent='Der Nenner zeigt immer nach rechts, ist also positiv. Das Vorzeichen gehört in den Zähler.';return;}
+  }
+  var zs=z,match=Math.abs(zs/nn-mv(F))<1e-9;
+  if(pre==='3'&&!match){fb.textContent='Der Bruch passt noch nicht zum Anstieg in der Gleichung. Dezimalzahlen sind auch Brüche, zum Beispiel 1,5 = 3/2.';return;}
+  if(Math.abs(F.n+zs)>4+1e-9||nn>4){fb.textContent='Das Dreieck passt nicht mehr ins Koordinatensystem. Nimm einen kürzeren Bruch.';return;}
+  S.tri[id]={x1:0,y1:F.n,x2:nn,y2:R(F.n+zs),z:zs,nn:nn};
+  redraw();
+  if(act==='show')fb.textContent='So sieht m als Bruch aus: Zähler '+(z>0?'nach oben':'nach unten')+', Nenner nach rechts.';
+  else if(pre==='4')fb.textContent=match?'Der Endpunkt des Dreiecks liegt auf dem Graphen. Dein Bruch passt.':'Der Endpunkt liegt nicht auf dem Graphen. Prüfe Vorzeichen, Zähler und Nenner.';
+  else fb.textContent='Das Dreieck zeigt den Weg vom Punkt P(0 | n) zu einem zweiten Punkt der Geraden.';
+}
+var K3=mkKS(4,44,0.5,11),K4=mkKS(4,44,0.5,11),KM=mkKS(4,24,1,10);
+
+/* Bausteine für Teilaufgaben */
+function fracInp(id){
+  var at='type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"';
+  return '<span class="fi"><input '+at+' id="'+id+'z" aria-label="Z\u00e4hler"><span class="fbar"></span><input '+at+' id="'+id+'q" aria-label="Nenner"></span>';
+}
+function mInp(id,F){return F.q===1?inp(id):fracInp(id);}
+function inp(id,w){return '<input type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" id="'+id+'"'+(w?' class="'+w+'"':'')+'>';}
+function pt(id){return '<span class="pt">P(<input type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" id="'+id+'x" aria-label="x-Koordinate"> | <input type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" id="'+id+'y" aria-label="y-Koordinate">)</span>';}
+function sub(id,letter,title,be,body){
+  return '<div class="sub" id="s-'+id+'"><div class="lt">'+letter+'</div><div class="sb"><div class="sh"><p>'+title+'</p><span class="be">/'+be+' BE</span></div>'
+   +body+'<div class="act"><button class="btn" type="button" data-chk="'+id+'">Prüfen</button><button class="btn ghost" type="button" data-sol="'+id+'">Lösung zeigen</button></div>'
+   +'<div class="fb" id="fb-'+id+'" role="status" hidden></div><div class="sol" id="sol-'+id+'" hidden></div></div></div>';
+}
+var MAX={'1a':2,'1b':3,'2':2,'3a':2,'3b':2,'4a':6,'4b':2,'4c':1,'4d':1},TOTAL=21;
+function ok(s){return '<span>✓ '+s+'</span>';}
+function no(s){return '<span>✗ '+s+'</span>';}
+function finish(id,pts,lines){
+  state.res[id]=pts;var el=$('fb-'+id),m=MAX[id];
+  el.className='fb '+(pts===m?'ok':pts>0?'part':'bad');
+  el.innerHTML='<b>'+pts+' von '+m+' BE</b>'+lines.join('');el.hidden=false;updateScore();
+}
+function updateScore(){
+  var s=0,n=0;Object.keys(state.res).forEach(function(k){s+=state.res[k];n++;});
+  $('score').innerHTML=s+' / '+TOTAL+' BE<small>'+n+' von '+Object.keys(MAX).length+' Teilaufgaben geprüft</small>';
+}
+
+var checks={},sols={};
+function cp(F,o){var r={},k;for(k in F)r[k]=F[k];for(k in o)r[k]=o[k];return r;}
+function vertWord(F,Q){return F.p>0?(Q.dir==='rechts'?'oben':'unten'):(Q.dir==='rechts'?'unten':'oben');}
+function stepsHtml(F){
+  var Q=pointQ(F),a=Math.abs(F.p);
+  return '<span class="lead">1. Der y-Achsenabschnitt ist n = '+fmt(F.n)+'. Der Graph geht durch P(0 | '+fmt(F.n)+').</span>'
+   +'<span class="lead">2. Der Anstieg ist m = '+mSigned(F)+'. Gehe von P aus '+F.q+' Einheit'+(F.q>1?'en':'')+' nach '+Q.dir+' und '+a+' Einheit'+(a>1?'en':'')+' nach '+vertWord(F,Q)+'. Du kommst zu Q('+fmt(Q.x)+' | '+fmt(Q.y)+').</span>'
+   +'<span>Zeichne die Gerade durch P und Q.</span>';
+}
+
+/* Aufgabe 1: Funktionsgleichung lesen, Wertetabelle */
+function renderA1(){
+  var A=state.a1,F=A.f;
+  var a='<div class="row"><span class="nm">m =</span>'+mInp('a1m',F)+'<span class="nm">n =</span>'+inp('a1n')+'</div>';
+  var b='<div class="tabwrap"><table class="tab"><tr><th>x</th>'+A.xs.map(function(x){return '<td>'+fmt(x)+'</td>';}).join('')+'</tr><tr><th>f(x)</th>'+A.xs.map(function(x,i){return '<td>'+inp('a1y'+i)+'</td>';}).join('')+'</tr></table></div>';
+  return '<section class="task" id="t1"><h2>Aufgabe 1</h2><p>Gegeben ist die lineare Funktion f.</p><div class="eq">'+eqHtml(F,'f')+'</div>'
+   +sub('1a','a)','Gib den Anstieg m und den y-Achsenabschnitt n an.',2,a)
+   +sub('1b','b)','Vervollständige die Wertetabelle.',3,b)+'</section>';
+}
+checks['1a']=function(){
+  var F=state.a1.f,p=0,L=[],m=val('a1m'),n=val('a1n');
+  if(isNaN(m))L.push(no('Anstieg m: Trage eine Zahl oder einen Bruch ein (z. B. −1/2 oder −0,5).'));
+  else if(Math.abs(m-mv(F))<1e-6){p++;L.push(ok('Der Anstieg m stimmt.'));}
+  else if(Math.abs(m+mv(F))<1e-6)L.push(no('Anstieg m: Das Vorzeichen stimmt nicht. Das Vorzeichen gehört zur Zahl vor x.'));
+  else if(Math.abs(m-F.n)<1e-6)L.push(no('Anstieg m: Du hast den y-Achsenabschnitt eingetragen. Der Anstieg ist die Zahl bei x.'));
+  else L.push(no('Der Anstieg m stimmt nicht. Er ist die Zahl, die bei x steht.'));
+  if(isNaN(n))L.push(no('y-Achsenabschnitt n: Trage eine Zahl oder einen Bruch ein.'));
+  else if(Math.abs(n-F.n)<1e-6){p++;L.push(ok('Der y-Achsenabschnitt n stimmt.'));}
+  else if(Math.abs(n+F.n)<1e-6)L.push(no('y-Achsenabschnitt n: Das Vorzeichen stimmt nicht. Es gehört zur Zahl ohne x.'));
+  else if(Math.abs(n-mv(F))<1e-6)L.push(no('y-Achsenabschnitt n: Du hast den Anstieg eingetragen. Der y-Achsenabschnitt ist die Zahl ohne x.'));
+  else L.push(no('Der y-Achsenabschnitt n stimmt nicht. Er ist die Zahl ohne x.'));
+  finish('1a',p,L);
+};
+sols['1a']=function(){
+  var F=state.a1.f;
+  return '<span>m = '+mSigned(F)+' &emsp; n = '+fmt(F.n)+'</span><span class="lead">In y = mx + n ist m die Zahl bei x und n die Zahl ohne x.'+(F.swap?' Die Reihenfolge der Summanden spielt keine Rolle: n kann auch vorn stehen.':'')+(Math.abs(F.p)===F.q&&F.q===1?' Steht nur x oder −x, ist m gleich 1 oder −1.':'')+'</span>';
+};
+checks['1b']=function(){
+  var A=state.a1,F=A.f,p=0,L=[];
+  A.xs.forEach(function(x,i){
+    var v=val('a1y'+i),want=R(mv(F)*x+F.n),nm='f('+fmt(x)+')';
+    if(isNaN(v))L.push(no(nm+': Trage eine Zahl ein.'));
+    else if(Math.abs(v-want)<1e-6){p++;L.push(ok(nm+' = '+fmt(v)+' ist richtig.'));}
+    else L.push(no(nm+' = '+fmt(v)+' stimmt nicht. Setze x = '+fmt(x)+' in die Funktionsgleichung ein.'));
+  });
+  finish('1b',p,L);
+};
+sols['1b']=function(){
+  var A=state.a1,F=A.f;
+  return A.xs.map(function(x){
+    var y=R(mv(F)*x+F.n),xs=x<0?'('+fmt(x)+')':fmt(x);
+    var t='f('+fmt(x)+') = '+(F.p===0?'':mCoef(F)+' · '+xs)+(F.n===0?'':(F.p===0?(F.n<0?MINUS:''):(F.n<0?' − ':' + '))+fmtAbs(F.n))+' = <span class="end">'+fmt(y)+'</span>';
+    return '<span>'+t+'</span>';
+  }).join('');
+};
+
+/* Aufgabe 2: steigend, fallend, konstant */
+function renderA2(){
+  var A=state.a2;
+  var cards=A.g.map(function(G,i){
+    return '<div class="mini"><div id="mini'+i+'"></div><div class="choices col1">'+shuffle(['steigend','fallend','konstant']).map(function(t){return '<label class="choice"><input type="radio" name="t2_'+i+'" value="'+t+'"><span>'+t+'</span></label>';}).join('')+'</div></div>';
+  }).join('');
+  return '<section class="task" id="t2"><h2>Aufgabe 2</h2><p>Gegeben sind folgende Graphen.</p>'
+   +sub('2','–','Entscheide, ob die Graphen steigend, fallend oder konstant sind. Kreuze an.',2,'<div class="pair2">'+cards+'</div>')+'</section>';
+}
+function drawMini(i){
+  var G=state.a2.g[i];
+  $('mini'+i).innerHTML=ksHead(KM,'svgm'+i,'')+fnLine(KM,G.F,'var(--f)',2.6)+'</svg>';
+}
+checks['2']=function(){
+  var A=state.a2,p=0,L=[];
+  A.g.forEach(function(G,i){
+    var r=document.querySelector('input[name="t2_'+i+'"]:checked'),nm='Graph '+(i+1);
+    if(!r)L.push(no(nm+': Wähle steigend, fallend oder konstant.'));
+    else if(r.value===G.t){p++;L.push(ok(nm+' ist '+G.t+'.'));}
+    else L.push(no(nm+': Das stimmt nicht. Verfolge den Graphen von links nach rechts. Geht er nach oben, nach unten oder bleibt er auf gleicher Höhe?'));
+  });
+  finish('2',p,L);
+};
+sols['2']=function(){
+  var T={steigend:'Der Graph geht von links nach rechts nach oben.',fallend:'Der Graph geht von links nach rechts nach unten.',konstant:'Der Graph verläuft waagerecht, die y-Werte ändern sich nicht.'};
+  return state.a2.g.map(function(G,i){return '<span>Graph '+(i+1)+': '+G.t+'</span><span class="lead">'+T[G.t]+'</span>';}).join('');
+};
+
+/* Aufgabe 3: Graphen zeichnen */
+function renderA3(){
+  var A=state.a3;
+  function part(id,letter,F,name){
+    return sub(id,letter,eqHtml(F,name),2,'<label class="choice"><input type="radio" name="act3" value="'+name+'"'+(name==='f'?' checked':'')+'><span>Punkte für <b class="fn-'+name+'">'+name+'</b> setzen</span></label>');
+  }
+  return '<section class="task" id="t3"><h2>Aufgabe 3</h2><p>Zeichne den Graphen der linearen Funktionen f und g in das Koordinatensystem ein. Setze dazu für jede Funktion zwei Punkte auf Gitterkreuze. Die Gerade wird durch beide Punkte gezeichnet.</p>'
+   +'<div class="a1grid"><div class="col">'+part('3a','a)',A.f,'f')+part('3b','b)',A.g,'g')+'</div>'
+   +'<aside class="graph"><div id="ks3"></div><div class="legend"><span><i style="background:var(--f)"></i>Graph von f</span><span><i style="background:var(--g)"></i>Graph von g</span></div>'
+   +helpPanel('3',[['f','<b class="fn-f">f</b>'],['g','<b class="fn-g">g</b>']])
+   +'<div class="row"><span class="hint">Klicke auf ein Gitterkreuz. Ein erneuter Klick löscht den Punkt.</span><button class="btn ghost" type="button" id="clr3">Zurücksetzen</button></div></aside></div></section>';
+}
+function draw3(){
+  var A=state.a3,k=K3,s=ksHead(k,'svg3','touch-action:manipulation;cursor:crosshair');
+  [['f',A.f,'var(--f)'],['g',A.g,'var(--g)']].forEach(function(e){
+    if(A.sol[e[0]]){var Q=pointQ(e[1]);s+=fnLine(k,e[1],'var(--ok)',2.4,'7 5')+dotSvg(k,0,e[1].n,'var(--ok)',9,true)+dotSvg(k,Q.x,Q.y,'var(--ok)',9,true);}
+    if(A.tri[e[0]])s+=triSvg(k,A.tri[e[0]],e[2]);
+    s+=lnSvg(k,ptsEnds(A.pts[e[0]],k.N),e[2],2.6);
+    A.pts[e[0]].forEach(function(p){s+=dotSvg(k,p[0],p[1],e[2],6);});
+  });
+  $('ks3').innerHTML=s+'</svg>';
+}
+function lineCheck(pts,F,name){
+  var m=mv(F),n=F.n;
+  if(pts.length<2)return {s:0,l:[no(name+': Setze zwei Punkte auf Gitterkreuze.')]};
+  var on=pts.filter(function(p){return Math.abs(m*p[0]+n-p[1])<1e-9;}).length;
+  if(on===2)return {s:2,l:[ok(name+': Die Gerade stimmt. Beide Punkte liegen auf dem Graphen.')]};
+  var x1=pts[0][0],y1=pts[0][1],x2=pts[1][0],y2=pts[1][1],msg;
+  if(x1===x2)msg='Die Gerade ist senkrecht. Das ist keine lineare Funktion.';
+  else{
+    var ms=R((y2-y1)/(x2-x1)),nd=R(y1-ms*x1);
+    if(Math.abs(ms-m)<1e-6)msg='Der Anstieg stimmt, aber die Gerade ist verschoben. Sie muss die y-Achse bei '+fmt(n)+' schneiden, bei dir ist es '+fmt(nd)+'.';
+    else if(Math.abs(nd-n)<1e-6)msg='Der y-Achsenabschnitt stimmt, aber der Anstieg nicht. Gehe von P(0 | '+fmt(n)+') aus nach rechts und dann nach oben oder unten.';
+    else msg='Die Gerade stimmt nicht. Starte bei P(0 | '+fmt(n)+') und gehe mit dem Anstieg nach rechts und nach oben oder unten.';
+  }
+  return {s:on===1?1:0,l:[no(name+': '+msg+(on===1?' (Ein Punkt liegt richtig.)':''))]};
+}
+checks['3a']=function(){var r=lineCheck(state.a3.pts.f,state.a3.f,'f');finish('3a',r.s,r.l);};
+checks['3b']=function(){var r=lineCheck(state.a3.pts.g,state.a3.g,'g');finish('3b',r.s,r.l);};
+sols['3a']=function(){state.a3.sol.f=true;draw3();return stepsHtml(state.a3.f);};
+sols['3b']=function(){state.a3.sol.g=true;draw3();return stepsHtml(state.a3.g);};
+
+/* Aufgabe 4: Graphen ablesen */
+function renderA4(){
+  var A=state.a4;
+  var rows=[1,2].map(function(i){return '<tr><th>g'+sb(i)+'</th><td data-l="Anstieg">'+mInp('m'+i,A['g'+i])+'</td><td data-l="y-Achsenabschnitt">'+inp('n'+i)+'</td><td data-l="Schnittpunkt">'+pt('s'+i)+'</td></tr>';}).join('');
+  var a='<div class="tabwrap"><table class="tab stack"><tr><th>Funktion</th><th>Anstieg</th><th>y-Achsen-<wbr>abschnitt</th><th>Schnittpunkt</th></tr>'+rows+'</table></div>'
+   +((A.g1.q>1||A.g2.q>1)?'<p class="hint">Ist der Anstieg ein Bruch, tr\u00e4gst du den Z\u00e4hler oben und den Nenner unten ein. Ein Minus steht im Z\u00e4hler.</p>':'');
+  var b=[1,2].map(function(i){return '<div class="row"><span class="nm">g'+sb(i)+'(x) =</span>'+inp('e'+i,'wide')+'</div>';}).join('')+'<p class="hint">Schreibe zum Beispiel 2x − 1 oder −1 + 2x. Brüche: 1/2x.</p>';
+  var c='<div class="choices">'+shuffle([['g1','<b class="fn-f">g'+sb(1)+'</b>'],['g2','<b class="fn-g">g'+sb(2)+'</b>'],['keine','keine']]).map(function(o){return '<label class="choice"><input type="radio" name="c4" value="'+o[0]+'"><span>'+o[1]+'</span></label>';}).join('')+'</div>';
+  var d='<p class="hint">Setze zwei Punkte der verschobenen Geraden auf Gitterkreuze.</p>';
+  return '<section class="task" id="t4"><h2>Aufgabe 4</h2><p>Gegeben sind die Graphen der linearen Funktionen g'+sb(1)+' und g'+sb(2)+'.</p>'
+   +'<div class="a1grid"><div class="col">'
+   +sub('4a','a)','Vervollständige die Tabelle, indem du den Anstieg, den y-Achsenabschnitt und den Schnittpunkt mit der y-Achse angibst.',6,a)
+   +sub('4b','b)','Gib die Funktionsgleichungen der Graphen g'+sb(1)+' und g'+sb(2)+' an.',2,b)
+   +sub('4c','c)','Entscheide, welche der Funktionen direktproportional ist. Kreuze an.',1,c)
+   +sub('4d','d)','Verschiebe den Graphen g'+sb(1)+' um '+fmtAbs(A.d)+' Einheit'+(A.d===1?'':'en')+' nach '+A.dir+'. Zeichne ihn in das Koordinatensystem ein.',1,d)
+   +'</div><aside class="graph"><div id="ks4"></div><div class="legend"><span><i style="background:var(--f)"></i>g'+sb(1)+'</span><span><i style="background:var(--g)"></i>g'+sb(2)+'</span><span><i style="background:var(--v)"></i>verschoben</span></div>'
+   +helpPanel('4',[['g1','<b class="fn-f">g'+sb(1)+'</b>'],['g2','<b class="fn-g">g'+sb(2)+'</b>']])
+   +'<div class="row"><span class="hint">Klicke auf ein Gitterkreuz. Ein erneuter Klick löscht den Punkt.</span><button class="btn ghost" type="button" id="clr4">Zurücksetzen</button></div></aside></div></section>';
+}
+function draw4(){
+  var A=state.a4,k=K4,s=ksHead(k,'svg4','touch-action:manipulation;cursor:crosshair');
+  s+=fnLine(k,A.g1,'var(--f)',2.6)+fnLine(k,A.g2,'var(--g)',2.6)+labelAt(k,A.g1,'g₁','var(--f)')+labelAt(k,A.g2,'g₂','var(--g)');
+  if(A.sol)s+=lnSvg(k,lineEnds(mv(A.g1),A.n2,k.N),'var(--ok)',2.4,'7 5');
+  s+=lnSvg(k,ptsEnds(A.pts,k.N),'var(--v)',2.6);
+  A.pts.forEach(function(p){s+=dotSvg(k,p[0],p[1],'var(--v)',6);});
+  if(A.mark.g1)s+=dotSvg(k,0,A.g1.n,'var(--f)',6.5);
+  if(A.mark.g2)s+=dotSvg(k,0,A.g2.n,'var(--g)',6.5);
+  if(A.tri.g1)s+=triSvg(k,A.tri.g1,'var(--f)');
+  if(A.tri.g2)s+=triSvg(k,A.tri.g2,'var(--g)');
+  $('ks4').innerHTML=s+'</svg>';
+}
+checks['4a']=function(){
+  var A=state.a4,p=0,L=[];
+  [[A.g1,1],[A.g2,2]].forEach(function(e){
+    var G=e[0],i=e[1],nm='g'+sb(i),mvv=mv(G),v=val('m'+i),w=val('n'+i),x=val('s'+i+'x'),y=val('s'+i+'y');
+    if(isNaN(v))L.push(no(nm+' Anstieg: Trage eine Zahl oder einen Bruch ein (z. B. −1/2 oder −0,5).'));
+    else if(Math.abs(v-mvv)<1e-6){p++;L.push(ok(nm+' Anstieg stimmt.'));}
+    else if(Math.abs(v+mvv)<1e-6)L.push(no(nm+' Anstieg: Das Vorzeichen stimmt nicht. Der Graph von '+nm+' '+(mvv>0?'steigt':'fällt')+'.'));
+    else if(Math.abs(v*mvv-1)<1e-6)L.push(no(nm+' Anstieg: Du hast wohl Δx und Δy vertauscht. Der Anstieg ist Δy geteilt durch Δx.'));
+    else L.push(no(nm+' Anstieg stimmt nicht. Zeichne ein Steigungsdreieck: Gehe von einem Gitterpunkt des Graphen nach rechts und lies ab, wie weit der Graph nach oben oder unten geht.'));
+    if(isNaN(w))L.push(no(nm+' y-Achsenabschnitt: Trage eine Zahl ein.'));
+    else if(Math.abs(w-G.n)<1e-6){p++;L.push(ok(nm+' y-Achsenabschnitt stimmt.'));}
+    else if(Math.abs(w+G.n)<1e-6)L.push(no(nm+' y-Achsenabschnitt: Das Vorzeichen stimmt nicht. Schaue, ob die Gerade die y-Achse oberhalb oder unterhalb von 0 schneidet.'));
+    else L.push(no(nm+' y-Achsenabschnitt stimmt nicht. Es ist der y-Wert, bei dem der Graph die y-Achse schneidet.'));
+    if(isNaN(x)||isNaN(y))L.push(no(nm+' Schnittpunkt: Trage beide Koordinaten ein.'));
+    else if(Math.abs(x)<1e-6&&Math.abs(y-G.n)<1e-6){p++;L.push(ok(nm+' Schnittpunkt stimmt.'));}
+    else if(Math.abs(x-G.n)<1e-6&&Math.abs(y)<1e-6)L.push(no(nm+' Schnittpunkt: x- und y-Wert sind vertauscht. Auf der y-Achse ist der x-Wert 0.'));
+    else L.push(no(nm+' Schnittpunkt stimmt nicht. Auf der y-Achse ist x = 0, der y-Wert ist der y-Achsenabschnitt.'));
+  });
+  finish('4a',p,L);
+};
+sols['4a']=function(){
+  var A=state.a4;
+  return [[A.g1,1],[A.g2,2]].map(function(e){
+    var G=e[0],i=e[1],Q=pointQ(G),a=Math.abs(G.p);
+    return '<span>g'+sb(i)+': Anstieg m = '+mSigned(G)+' &emsp; y-Achsenabschnitt n = '+fmt(G.n)+' &emsp; Schnittpunkt P(0 | '+fmt(G.n)+')</span>'
+     +'<span class="lead">Steigungsdreieck: von P aus '+G.q+' Einheit'+(G.q>1?'en':'')+' nach '+Q.dir+' und '+a+' Einheit'+(a>1?'en':'')+' nach '+vertWord(G,Q)+'. Anstieg = Δy : Δx.</span>';
+  }).join('');
+};
+function eqRes(i,r){
+  if(!r)return null;
+  var G=i===1?state.a4.g1:state.a4.g2;
+  return {m:Math.abs(r.m-mv(G))<1e-6,n:Math.abs(r.n-G.n)<1e-6};
+}
+checks['4b']=function(){
+  var A=state.a4,p=0,L=[];
+  [1,2].forEach(function(i){
+    var G=i===1?A.g1:A.g2,nm='g'+sb(i),r=parseLin($('e'+i).value),c=eqRes(i,r);
+    if(!c)L.push(no(nm+': Schreibe die Gleichung zum Beispiel so: 2x − 1 oder −1 + 2x.'));
+    else if(c.m&&c.n){p++;L.push(ok(nm+': Die Funktionsgleichung stimmt.'));}
+    else if(c.m)L.push(no(nm+': Der Anstieg stimmt, der y-Achsenabschnitt nicht. Lies ab, wo der Graph die y-Achse schneidet.'));
+    else if(c.n)L.push(no(nm+': Der y-Achsenabschnitt stimmt, der Anstieg nicht. Nutze ein Steigungsdreieck.'));
+    else L.push(no(nm+': Anstieg und y-Achsenabschnitt stimmen nicht. Lies zuerst den y-Achsenabschnitt ab, dann den Anstieg.'));
+  });
+  finish('4b',p,L);
+};
+sols['4b']=function(){
+  var A=state.a4;
+  return [[A.g1,1],[A.g2,2]].map(function(e){
+    var G=e[0],i=e[1],s='<span>'+eqHtml(G,'g'+sb(i),true)+'</span>';
+    if(G.n!==0)s+='<span class="lead">Auch richtig: '+eqHtml(cp(G,{swap:true}),'g'+sb(i))+'</span>';
+    return s;
+  }).join('');
+};
+checks['4c']=function(){
+  var A=state.a4,r=document.querySelector('input[name="c4"]:checked'),want=A.sc==='g1'?'g1':(A.sc==='g2'?'g2':'keine');
+  if(!r)finish('4c',0,[no('Kreuze eine Antwort an.')]);
+  else if(r.value===want)finish('4c',1,[ok('Richtig.')]);
+  else finish('4c',0,[no('Eine direktproportionale Funktion hat die Form y = m · x. Ihr Graph ist eine Gerade durch den Ursprung (0 | 0), der y-Achsenabschnitt ist also 0.')]);
+};
+sols['4c']=function(){
+  var A=state.a4;
+  if(A.sc==='none')return '<span>keine</span><span class="lead">Keiner der Graphen geht durch den Ursprung (0 | 0). Beide y-Achsenabschnitte sind ungleich 0.</span>';
+  var i=A.sc==='g1'?1:2;
+  return '<span>g'+sb(i)+'</span><span class="lead">Der Graph von g'+sb(i)+' geht durch den Ursprung (0 | 0). Der y-Achsenabschnitt ist 0, die Funktion hat die Form y = m · x.</span>';
+};
+checks['4d']=function(){
+  var A=state.a4,p=0,L=[],pts=A.pts,m=mv(A.g1);
+  if(pts.length<2)L.push(no('Setze zwei Punkte auf Gitterkreuze.'));
+  else if(pts.every(function(q){return Math.abs(m*q[0]+A.n2-q[1])<1e-9;})){p=1;L.push(ok('Die verschobene Gerade stimmt.'));}
+  else{
+    var x1=pts[0][0],y1=pts[0][1],x2=pts[1][0],y2=pts[1][1];
+    if(x1!==x2&&Math.abs(R((y2-y1)/(x2-x1))-m)<1e-6){
+      var nd=R(y1-m*x1);
+      if(Math.abs(nd-(2*A.g1.n-A.n2))<1e-6)L.push(no('Du hast in die falsche Richtung verschoben. Der Graph soll nach '+A.dir+' verschoben werden.'));
+      else L.push(no('Die Gerade ist parallel zu g'+sb(1)+', aber um den falschen Betrag verschoben. Verschiebe jeden Punkt von g'+sb(1)+' um '+fmtAbs(A.d)+' Einheit'+(A.d===1?'':'en')+' nach '+A.dir+'.'));
+    }else L.push(no('Beim Verschieben ändert sich der Anstieg nicht. Die neue Gerade muss parallel zu g'+sb(1)+' sein.'));
+  }
+  finish('4d',p,L);
+};
+sols['4d']=function(){
+  var A=state.a4;A.sol=true;draw4();
+  return '<span class="lead">Jeder Punkt von g'+sb(1)+' wird um '+fmtAbs(A.d)+' nach '+A.dir+' verschoben. Der Anstieg bleibt gleich, der y-Achsenabschnitt wird zu '+fmt(A.n2)+'.</span><span>'+eqHtml(cp(A.g1,{n:A.n2,swap:false}),'g'+sb(1))+'</span>';
+};
+
+/* Steuerung */
+function newExercise(){
+  state.lvl=Number($('lvl').value);state.res={};genAll();
+  $('app').innerHTML=renderA1()+renderA2()+renderA3()+renderA4();
+  drawMini(0);drawMini(1);draw3();draw4();updateScore();
+}
+function toggleSol(id){
+  var el=$('sol-'+id);
+  if(!el.hidden){
+    el.hidden=true;
+    if(id==='3a'){state.a3.sol.f=false;draw3();}
+    if(id==='3b'){state.a3.sol.g=false;draw3();}
+    if(id==='4d'){state.a4.sol=false;draw4();}
+    return;
+  }
+  if(!hasInput(id)){var f=$('fb-'+id);f.className='fb part';f.innerHTML='<span>Versuche die Aufgabe zuerst selbst. Die L\u00f6sung kannst du ansehen, sobald du etwas eingetragen hast.</span>';f.hidden=false;return;}
+  el.innerHTML=sols[id]();el.hidden=false;
+}
+function hasInput(id){
+  function f(i){var e=$(i);return !!(e&&e.value.trim()!=='');}
+  function any(ids){return ids.some(f);}
+  function rad(n){return !!document.querySelector('input[name="'+n+'"]:checked');}
+  var A=state;
+  switch(id){
+    case '1a':return any(['a1m','a1mz','a1mq','a1n']);
+    case '1b':return any(A.a1.xs.map(function(x,i){return 'a1y'+i;}));
+    case '2':return rad('t2_0')||rad('t2_1');
+    case '3a':return A.a3.pts.f.length>0;
+    case '3b':return A.a3.pts.g.length>0;
+    case '4a':return any(['m1','m1z','m1q','n1','s1x','s1y','m2','m2z','m2q','n2','s2x','s2y']);
+    case '4b':return any(['e1','e2']);
+    case '4c':return rad('c4');
+    case '4d':return A.a4.pts.length>0;
+  }
+  return true;
+}
+document.addEventListener('click',function(e){
+  var t=e.target.closest?e.target.closest('button'):null;if(!t)return;
+  if(t.hasAttribute('data-chk')){checks[t.getAttribute('data-chk')]();return;}
+  if(t.hasAttribute('data-sol')){toggleSol(t.getAttribute('data-sol'));return;}
+  if(t.hasAttribute('data-tri')){var a=t.getAttribute('data-tri');triAction(a.slice(0,-1),a.slice(-1));return;}
+  if(t.id==='newBtn'||t.id==='newBtn2'){newExercise();window.scrollTo(0,0);return;}
+  if(t.id==='allBtn'){Object.keys(MAX).forEach(function(k){checks[k]();});return;}
+  if(t.id==='clr3'){state.a3.pts={f:[],g:[]};state.a3.sol={f:false,g:false};draw3();return;}
+  if(t.id==='clr4'){state.a4.pts=[];state.a4.sol=false;draw4();return;}
+});
+document.addEventListener('pointerdown',function(e){
+  if(!e.isPrimary||!e.target.closest)return;
+  var s=e.target.closest('#svg3,#svg4');if(!s)return;
+  var k=s.id==='svg3'?K3:K4,p=snapAt(k,s,e);if(!p)return;
+  if(s.id==='svg3'){
+    var r=document.querySelector('input[name="act3"]:checked'),act=r?r.value:'f';
+    togglePt(state.a3.pts[act],p,2);draw3();
+  }else{togglePt(state.a4.pts,p,2);draw4();}
+});
+
+document.addEventListener('input',function(e){var id=e.target.id||'';if(id==='hz3'||id==='hz4')arrowUpdate(id.slice(2));});
+document.addEventListener('change',function(e){
+  var nm=e.target.name||'';
+  if(nm==='hf3'||nm==='hf4')helpReset(nm.slice(2));
+  if(nm==='act3'){var h=document.querySelector('input[name="hf3"][value="'+e.target.value+'"]');if(h&&!h.checked){h.checked=true;h.dispatchEvent(new Event('change',{bubbles:true}));}}
+});
+$('lvl').addEventListener('change',newExercise);
+newExercise();
+window.__t={state:state,mkFn:mkFn,genAll:genAll,parseLin:parseLin,parseNum:parseNum,eqHtml:eqHtml,okGraph:okGraph,sameLine:sameLine,mv:mv};
+})();
+</script>
+
+</body></html>
