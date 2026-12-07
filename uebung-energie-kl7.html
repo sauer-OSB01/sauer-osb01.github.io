@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhySiLab Sachsen – Übung Energie (Klasse 7)</title>
+<style>
+:root{--dunkel:#405564;--mittel:#618097;--hell:#f2f2f2;--text:#2b3a45;--gruen:#3c8a5a;--gelb:#d4a72c;--rot:#c00000;--hinweis:#fbf3dc;--hinweisrand:#e3c56a;--hinweistext:#6b5310}
+*{box-sizing:border-box}
+body{margin:0;background:var(--hell);color:var(--text);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.titel{background:var(--dunkel);color:#fff;padding:12px 18px}
+.titel h1{margin:0;font-size:1.25rem}.titel p{margin:2px 0 0;font-size:.9rem;opacity:.9}
+main{max-width:900px;margin:0 auto;padding:14px 12px 30px}
+.karte{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;background:var(--dunkel);color:#fff;cursor:pointer;touch-action:manipulation}
+.btn.hell{background:#e8ecef;color:var(--dunkel)}
+.btn.gruen{background:#3f9b5f;color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.hilfelink{background:none;border:0;color:var(--dunkel);font:inherit;font-weight:600;font-size:.95rem;cursor:pointer;padding:6px 4px;text-decoration:underline}
+/* Startseite */
+.start h2{margin:0 0 6px;font-size:1.2rem}
+.infobox{background:#fff8dc;border:1px solid #e3c56a;border-radius:10px;padding:10px 12px;margin:8px 0 12px}
+.teilwahl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px;margin:10px 0}
+.teilknopf{font:inherit;text-align:left;border:2px solid #d8dfe4;border-radius:12px;background:#fff;padding:9px 12px;cursor:pointer;color:var(--text);display:flex;gap:10px;align-items:center}
+.teilknopf b{display:block;font-size:.98rem}.teilknopf small{color:#5d6b75}
+.teilknopf .nrk{flex-shrink:0;width:38px;height:38px;border-radius:10px;background:var(--dunkel);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.95rem}
+.teilknopf.fertig{border-color:#3f9b5f}.teilknopf.fertig .nrk{background:#3f9b5f}
+.startzeile{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
+/* Kopf der Aufgabe */
+.akopf{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.akopf .teil{font-weight:700;color:var(--mittel);font-size:.9rem}
+.akopf .zaehl{font-weight:700;color:var(--dunkel)}
+.punkte{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 10px}
+.punkte button{width:15px;height:15px;border-radius:50%;border:1.5px solid #b9c4cc;background:#fff;padding:0;cursor:pointer}
+.punkte button.trenn{margin-left:8px}
+.punkte button.gruen{background:#3f9b5f;border-color:#3f9b5f}.punkte button.gelb{background:#e0b22e;border-color:#c99b17}.punkte button.rot{background:#c00000;border-color:#c00000}
+.punkte button.hier{outline:2.5px solid var(--dunkel);outline-offset:1.5px}
+.punkte button:disabled{cursor:default}
+.aufgabe{font-size:1.02rem}
+.aufgabe .frage{margin:.2em 0 .7em}
+.aufgabe .frage .nr{font-weight:800;color:var(--dunkel);margin-right:6px}
+.lesetext{background:#f7f5ef;border-left:4px solid #b9a27a;border-radius:8px;padding:8px 12px;margin:0 0 10px;font-size:.98rem}
+.lesetext p{margin:.35em 0}
+.diagkopf{font-weight:700;font-size:.95rem;margin:2px 0 4px;color:var(--dunkel)}
+.diag{width:100%;max-width:560px;display:block;margin:0 0 10px}
+.bildreihe{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.bildreihe figure{margin:0;background:#fff;border:1px solid #d8dfe4;border-radius:10px;overflow:hidden;width:min(100%,260px)}
+.bildreihe canvas{display:block;width:100%;height:auto}
+.bildreihe figcaption{font-size:.88rem;font-weight:600;text-align:center;padding:3px 6px}
+label.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border:1.5px solid #dde4ea;border-radius:10px;margin:6px 0;cursor:pointer;background:#fff}
+label.opt input{margin-top:4px;transform:scale(1.25);flex-shrink:0}
+label.opt.falsch{border-color:var(--rot);background:#fdecec}
+.lzeile{line-height:2.4}
+select.w{font:inherit;font-weight:700;color:var(--dunkel);border:1.5px dashed var(--mittel);border-radius:8px;background:#fff;padding:3px 6px;margin:2px 2px;max-width:100%}
+select.w.falsch{border:1.5px solid var(--rot);background:#fdecec}
+.aufgabe.richtig select.w{border:1.5px solid #3f9b5f;background:#f1f8f3}
+.zrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #eef1f3}
+.zrow:last-child{border-bottom:0}
+.zrow select.w{width:100%}
+@media (max-width:560px){.zrow{grid-template-columns:1fr;gap:3px}}
+.bildzuord{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))!important}
+.bildwahl,.bildzuord{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,170px),1fr));gap:10px;margin:6px 0 10px}
+.bwkarte{position:relative;border:2px solid #cfd6db;border-radius:10px;background:#fff;padding:4px;display:flex;flex-direction:column;align-items:stretch;cursor:pointer;font:inherit;color:var(--text)}
+.bwkarte canvas,.bzk canvas{width:100%;height:auto;display:block;border-radius:7px}
+.bwtitel{font-weight:600;text-align:center;font-size:.92em;line-height:1.2;padding:4px 2px}
+.bwhaken{position:absolute;top:8px;left:8px;width:24px;height:24px;border-radius:6px;border:2px solid #8a98a3;background:#fff;color:transparent;font-weight:bold;line-height:20px;text-align:center}
+.bwkarte.an{border-color:#2f6fb0;background:#eaf2fb}.bwkarte.an .bwhaken{background:#2f6fb0;border-color:#2f6fb0;color:#fff}
+.bwkarte.falsch{border-color:var(--rot);background:#fdecec}
+.bzk{border:2px solid #cfd6db;border-radius:10px;padding:4px;background:#fff}
+.bzk select.w{width:100%;margin:3px 0 0;font-size:.88rem}
+.kzeile{border:1px solid #e3e7ea;border-radius:10px;padding:8px 10px;margin:8px 0;display:flex;gap:10px;align-items:center}
+.kzeile canvas{width:90px;height:auto;border-radius:7px;flex-shrink:0}
+.kzeile .kname{font-weight:700;margin-bottom:3px}
+.kzeile>div{flex:1;min-width:0}
+.kzeile select.w{max-width:100%}
+.kzeile .kteile{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px}
+.kzeile .pf{font-weight:800;color:var(--dunkel);font-size:1.2rem;padding:0 2px}
+.zahlzeile{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.zahlfeld{font:inherit;font-weight:700;width:8.5em;padding:8px 10px;border:2px solid var(--mittel);border-radius:10px;text-align:right}
+.zahlfeld.falsch{border-color:var(--rot);background:#fdecec}
+.aufgabe.richtig .zahlfeld{border-color:#3f9b5f;background:#f1f8f3}
+.prueflinie{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.rueck{font-weight:700}.rueck.ok{color:#2f7d4a}.rueck.nein{color:var(--rot)}.rueck.leer{color:var(--dunkel)}
+.tipp{display:none;background:var(--hinweis);border:1px solid var(--hinweisrand);color:#4d3c08;border-radius:10px;padding:8px 12px;margin-top:10px}
+.tipp.offen{display:block}
+.tipp .tk{font-weight:800}
+.kommahilfe{display:block;width:100%;margin:.4em 0}
+.loesung{display:none;background:#fdecec;border:1px solid #e3a3a3;border-radius:10px;padding:8px 12px;margin-top:10px}
+.loesung.offen{display:block}
+.loesknopf{background:#fdecec!important;color:#9a0000!important;border:1px solid var(--rot)!important}
+.marke{display:inline-block;font-size:.85rem;font-weight:800;border-radius:999px;padding:2px 10px;margin-left:4px}
+.marke.gruen{background:#e3f3e8;color:#2f7d4a}.marke.gelb{background:#fbf0cf;color:#8a6a07}.marke.rot{background:#fbe3e3;color:#9a0000}
+.blaettern{position:sticky;bottom:0;z-index:20;background:rgba(255,255,255,.97);border-top:1px solid #e3e7ea;padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:900px;margin:0 auto;border-radius:12px 12px 0 0;box-shadow:0 -2px 10px rgba(0,0,0,.06)}
+.blaettern .btn{white-space:nowrap}
+.blaettern .stand{font-weight:700;color:var(--dunkel);font-size:.85rem;text-align:center;line-height:1.2}
+.ende h2{margin:0 0 6px}
+.bilanz{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.bilanz span{border-radius:10px;padding:8px 12px;font-weight:800}
+.neuanfang{text-align:center;margin-top:8px}
+[hidden]{display:none!important}
+
+.psl-kopf{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border-bottom:1px solid #d8d8d8;padding:8px 16px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.psl-logo{flex-shrink:0;display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px;border-radius:10px;cursor:pointer;color:#405564;text-align:left;min-height:0}
+.psl-logo:hover{border:0}
+.psl-logo:focus-visible{outline:3px solid #618097}
+.psl-wort{white-space:nowrap;font-weight:800;font-size:1.35rem;letter-spacing:-.5px;line-height:1;display:block}
+.psl-wort .i{position:relative;display:inline-block}
+.psl-wort .i::after{content:"";position:absolute;left:50%;top:1px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#c00000}
+.psl-land{display:block;font-size:.62rem;font-weight:700;letter-spacing:4px;color:#618097;margin-top:2px}
+.psl-schule{min-width:0;font-size:.82rem;color:#5d6b75;text-align:right;line-height:1.3}
+.psl-schule b{color:#405564;font-weight:600}
+.psl-zurueck{margin-right:auto;margin-left:8px;font-weight:600;color:#405564;text-decoration:none;background:#e8ecef;border-radius:10px;padding:8px 12px;white-space:nowrap}
+.psl-zurueck:hover{background:#d8d8d8}
+@media (max-width:600px){.psl-schule{font-size:.68rem}.psl-logo svg{width:32px;height:32px}.psl-wort{font-size:1.15rem}.psl-kopf{padding:6px 10px}}
+#pslUeber{position:fixed;inset:0;z-index:1500;background:rgba(43,58,69,.55);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+#pslUeber.offen{display:flex}
+.psl-ueberkarte{background:#fff;color:#2b3a45;border-radius:16px;max-width:620px;width:100%;padding:22px 24px;box-shadow:0 10px 30px rgba(0,0,0,.25);line-height:1.5;font-size:16px}
+.psl-ueberkarte ol{padding-left:22px}.psl-ueberkarte li{margin:6px 0}
+.psl-knopf{border:0;border-radius:10px;padding:10px 16px;font-size:1rem;background:#405564;color:#fff;cursor:pointer;font-weight:600}
+.psl-tasten{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#e6eaed;border-top:1px solid #c9d2d8;padding:8px 8px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(0,0,0,.12)}
+.psl-tasten[hidden]{display:none}
+.psl-tasten .raster{max-width:420px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.psl-tasten button{font:inherit;font-size:1.35rem;font-weight:600;min-height:50px;border:0;border-radius:10px;background:#fff;color:#2b3a45;box-shadow:0 1px 0 rgba(0,0,0,.18);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.psl-tasten button:active{background:#d5dde2}
+.psl-tasten .vz{background:#405564;color:#fff}
+.psl-tasten .vz:active{background:#2b3a45}
+.psl-tasten .ok{background:#3f9b5f;color:#fff}
+.psl-tasten .null{grid-column:span 2}
+body.tasten-offen{padding-bottom:var(--tastenh,290px)}
+@media (max-height:500px) and (orientation:landscape){.psl-tasten{padding-top:5px;padding-bottom:calc(5px + env(safe-area-inset-bottom))}.psl-tasten .raster{max-width:720px;grid-template-columns:repeat(8,1fr);gap:5px}.psl-tasten button{min-height:40px;font-size:1.15rem}}
+.zahlfeld.aktiv{outline:3px solid #618097;outline-offset:1px}</style>
+</head>
+<body>
+<div class="psl-kopf">
+  <button class="psl-logo" id="pslLogo" aria-label="Über PhySiLab Sachsen"><svg width="40" height="40" viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="44" fill="#4a6070"></rect><path d="M22 100 H178" stroke="#8aa3b5" stroke-width="5" stroke-dasharray="8 8"></path><path d="M100 36 Q130 100 100 164 Q70 100 100 36 Z" fill="#0070c0" fill-opacity="0.55" stroke="#bcd9f2" stroke-width="6" stroke-linejoin="round"></path><path d="M24 66 H100 L176 104 M24 100 H176 M24 134 H100 L176 96" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="160" cy="100" r="13" fill="#c00000" stroke="#fff" stroke-width="4"></circle></svg><span><span class="psl-wort">PhyS<span class="i">ı</span>Lab</span><span class="psl-land">SACHSEN</span></span></button>
+  
+  <div class="psl-schule">Ein Projekt der<br><b>Oberschule „Am Marienschacht“ Bannewitz</b></div>
+</div>
+<div class="titel"><h1>Übung: Energie</h1><p>Klasse 7 · 2.1 bis 2.5 · 64 Aufgaben zum Üben für die LK</p></div>
+<main>
+<section class="karte start" id="start">
+  <h2>Fit für die LK „Energie“</h2>
+  <div class="infobox">Hier übst du alles von <b>2.1 Energie als Größe</b> bis <b>2.5 Energieübertragung</b>. Du kannst bei Teil A anfangen oder dir einen Teil aussuchen.
+  Nach einem Fehlversuch bekommst du einen <b>Tipp</b>, nach drei Fehlversuchen kannst du dir die <b>Lösung</b> ansehen.<br>
+  <b style="color:#2f7d4a">●</b> ohne Hilfe gelöst &nbsp; <b style="color:#c99b17">●</b> mit Hilfe gelöst &nbsp; <b style="color:#c00000">●</b> Lösung angesehen</div>
+  <div class="startzeile"><button class="btn gruen" id="los">Los geht’s ▶</button></div>
+  <div class="teilwahl" id="teile"></div>
+  <div class="neuanfang"><button class="hilfelink" id="neu">↺ Übung neu beginnen</button></div>
+</section>
+<section class="karte" id="arbeit" hidden>
+  <div class="akopf"><span class="teil" id="teilname"></span><span class="zaehl" id="zaehl"></span></div>
+  <div class="punkte" id="punkte" aria-label="Fortschritt"></div>
+  <div id="aufgabe" class="aufgabe"></div>
+  <div class="neuanfang"><button class="hilfelink" id="zurStart">⌂ Zur Startseite (Teile wählen)</button></div>
+</section>
+<section class="karte ende" id="ende" hidden>
+  <h2>🎉 Auswertung</h2>
+  <div class="bilanz" id="bilanz"></div>
+  <p id="endetext"></p>
+  <button class="btn" id="zurStart2">⌂ Zur Startseite</button>
+</section>
+</main>
+<div class="blaettern" id="leiste" hidden><button class="btn hell" id="zurueck">◀ Zurück</button><span class="stand" id="stand"></span><button class="btn hell" id="weiter">Weiter ▶</button></div>
+<div id="pslUeber" role="dialog" aria-modal="true" aria-labelledby="pslUeberTitel">
+  <div class="psl-ueberkarte">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px"><svg width="64" height="64" viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="44" fill="#4a6070"></rect><path d="M22 100 H178" stroke="#8aa3b5" stroke-width="5" stroke-dasharray="8 8"></path><path d="M100 36 Q130 100 100 164 Q70 100 100 36 Z" fill="#0070c0" fill-opacity="0.55" stroke="#bcd9f2" stroke-width="6" stroke-linejoin="round"></path><path d="M24 66 H100 L176 104 M24 100 H176 M24 134 H100 L176 96" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="160" cy="100" r="13" fill="#c00000" stroke="#fff" stroke-width="4"></circle></svg><div><div id="pslUeberTitel" style="font-weight:800;font-size:1.6rem;color:#405564;letter-spacing:-.5px">PhySiLab Sachsen</div><div style="color:#5d6b75">Ein Projekt der Oberschule „Am Marienschacht“ Bannewitz</div></div></div>
+    <p><b>PhySiLab</b> steht für <b>Phy</b>sik, <b>Si</b>mulation und <b>Lab</b>or. Die Seite hat zwei Aufgaben:</p>
+    <ol>
+      <li><b>Physik-Simulationen</b> machen Vorgänge sichtbar, die man im Unterricht sonst nur schwer zeigen kann.</li>
+      <li><b>Lernpfade</b> ermöglichen das selbstständige Arbeiten an physikalischen Themen. Jeder Lernpfad läuft gleich ab: <i>Information → Simulation kennenlernen → Aufgaben → Hefter</i>.</li>
+    </ol>
+    <p>Die Inhalte orientieren sich am sächsischen Lehrplan für die Oberschule.</p>
+    <h3 style="margin:16px 0 4px;font-size:1rem;color:#405564">Datenschutz</h3>
+    <p style="margin:0">Diese Seite erhebt keine personenbezogenen Daten und lädt keine Inhalte von anderen Servern. Der Lernfortschritt wird nur vorübergehend im Browser dieses Geräts gespeichert und beim Schließen gelöscht.</p>
+    <button class="psl-knopf" id="pslUeberZu" style="margin-top:18px">Schließen</button>
+  </div>
+</div>
+<script>
+(function(){
+  var u = document.getElementById('pslUeber');
+  document.getElementById('pslLogo').addEventListener('click', function(){ u.classList.add('offen'); });
+  document.getElementById('pslUeberZu').addEventListener('click', function(){ u.classList.remove('offen'); });
+  u.addEventListener('click', function(e){ if (e.target === u) u.classList.remove('offen'); });
+})();
+</script>
+<script>
+/* ================= PhySiLab – Simulationen zu Energie, Umwelt, Mensch ================= */
+const E_FARBEN = { pot: '#2f6fb0', kin: '#e07b00', th: '#c00000', ges: '#405564', el: '#d4a72c' };
+function tippPunkt(sim, e) {
+  const r = sim.cv.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * sim.W / r.width, y: (e.clientY - r.top) * sim.H / r.height };
+}
+function rundRechteck(c, x, y, w, h, r) {
+  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+function textUmbruch(c, text, x, y, breite, zeilenhoehe) {
+  const woerter = text.split(' '); let zeile = '', yy = y;
+  woerter.forEach((w, i) => {
+    const probe = zeile ? zeile + ' ' + w : w;
+    if (c.measureText(probe).width > breite && zeile) { c.fillText(zeile, x, yy); zeile = w; yy += zeilenhoehe; } else zeile = probe;
+  });
+  if (zeile) c.fillText(zeile, x, yy);
+  return yy;
+}
+
+/* ---------- gezeichnete Illustrationen (Mittelpunkt 0,0; ca. 200 × 150) ---------- */
+const ICONS = {
+  kohle(c, t) {
+    c.fillStyle = '#c9a77c'; c.beginPath(); c.ellipse(0, 58, 105, 12, 0, 0, 7); c.fill();
+    [[-55, 30, 30, '#5a4330'], [0, 22, 38, '#4a3626'], [52, 32, 28, '#5f4733'], [-25, -8, 26, '#6b5039'], [28, -5, 24, '#553f2c']].forEach(([x, y, r, f]) => {
+      c.fillStyle = f; c.beginPath(); for (let k = 0; k < 7; k++) { const a = k / 7 * 6.283, rr = r * (0.82 + 0.18 * Math.sin(k * 2.3 + x)); c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.8); } c.closePath(); c.fill(); });
+  },
+  steinkohle(c, t) {
+    c.fillStyle = '#c9d2d8'; c.beginPath(); c.ellipse(0, 58, 105, 12, 0, 0, 7); c.fill();
+    [[-55, 30, 30], [0, 22, 38], [52, 32, 28], [-25, -8, 26], [28, -5, 24]].forEach(([x, y, r]) => {
+      c.fillStyle = '#1d2226'; c.beginPath(); for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283 + 0.3, rr = r * (0.85 + 0.15 * Math.cos(k * 1.9 + y)); c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.8); } c.closePath(); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.moveTo(x - r * 0.4, y - r * 0.4); c.lineTo(x - r * 0.1, y - r * 0.55); c.lineTo(x - r * 0.25, y - r * 0.2); c.fill(); });
+  },
+  erdgas(c, t) {
+    c.fillStyle = '#5d6b75'; rundRechteck(c, -70, 40, 140, 26, 6); c.fill(); c.fillStyle = '#2b3a45'; rundRechteck(c, -50, 26, 100, 16, 4); c.fill();
+    for (let k = -2; k <= 2; k++) { const h = 34 + 8 * Math.sin(t * 9 + k * 1.7), x = k * 18;
+      c.fillStyle = '#3b7fd6'; c.beginPath(); c.moveTo(x - 9, 26); c.quadraticCurveTo(x - 10, 26 - h * 0.6, x, 26 - h); c.quadraticCurveTo(x + 10, 26 - h * 0.6, x + 9, 26); c.fill();
+      c.fillStyle = '#a9d4ff'; c.beginPath(); c.moveTo(x - 4, 26); c.quadraticCurveTo(x - 5, 26 - h * 0.35, x, 26 - h * 0.55); c.quadraticCurveTo(x + 5, 26 - h * 0.35, x + 4, 26); c.fill(); }
+  },
+  erdoel(c, t) {
+    c.fillStyle = '#2f4f6f'; rundRechteck(c, -42, -55, 84, 115, 10); c.fill();
+    c.strokeStyle = '#223a52'; c.lineWidth = 5; [-25, 5, 35].forEach(y => { c.beginPath(); c.moveTo(-42, y); c.lineTo(42, y); c.stroke(); });
+    c.fillStyle = '#111'; c.beginPath(); c.moveTo(60, -10); c.quadraticCurveTo(48, 10, 60, 22); c.quadraticCurveTo(72, 10, 60, -10); c.fill();
+    c.fillStyle = '#fff'; c.font = 'bold 15px sans-serif'; c.textAlign = 'center'; c.fillText('ÖL', 0, -4); c.textAlign = 'left';
+  },
+  holz(c, t) {
+    [[-40, 36], [40, 36], [0, -8]].forEach(([x, y]) => {
+      c.fillStyle = '#8a5a2b'; rundRechteck(c, x - 10, y - 22, 80, 44, 6); c.fill();
+      c.fillStyle = '#e2b47c'; c.beginPath(); c.ellipse(x - 10, y, 16, 22, 0, 0, 7); c.fill();
+      c.strokeStyle = '#a5672c'; c.lineWidth = 2; [6, 12].forEach(r => { c.beginPath(); c.ellipse(x - 10, y, r * 0.7, r, 0, 0, 7); c.stroke(); }); });
+  },
+  wasser(c, t) {
+    c.fillStyle = '#7f8c95'; c.beginPath(); c.moveTo(-110, -60); c.lineTo(-40, -60); c.lineTo(-40, 70); c.lineTo(-110, 70); c.fill();
+    c.fillStyle = '#4a90d9'; c.beginPath(); c.moveTo(-40, -40); c.quadraticCurveTo(10, -40, 20, 20); c.lineTo(20, 70); c.lineTo(-10, 70); c.quadraticCurveTo(-5, -10, -40, -10); c.fill();
+    c.fillStyle = '#9ccbf2'; c.fillRect(-10, 50, 120, 20);
+    c.save(); c.translate(55, 18); c.rotate(t * 1.6); c.strokeStyle = '#8a5a2b'; c.lineWidth = 6;
+    for (let k = 0; k < 8; k++) { c.rotate(Math.PI / 4); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -38); c.stroke(); c.fillStyle = '#a5672c'; c.fillRect(-9, -42, 18, 10); }
+    c.restore(); c.fillStyle = '#5a3a1a'; c.beginPath(); c.arc(55, 18, 7, 0, 7); c.fill();
+  },
+  kugeln(c, t) {
+    const z = (t * 0.8) % 3, x1 = z < 1.2 ? -90 + z * 60 : -18, x2 = z < 1.2 ? 30 : 30 + (z - 1.2) * 45;
+    c.fillStyle = '#c9d2d8'; c.fillRect(-120, 48, 240, 6);
+    c.fillStyle = '#C00000'; c.beginPath(); c.arc(x1, 20, 28, 0, 7); c.fill();
+    c.fillStyle = '#2f6fb0'; c.beginPath(); c.arc(Math.min(x2, 100), 20, 28, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.4)'; [x1, Math.min(x2, 100)].forEach(x => { c.beginPath(); c.arc(x - 9, 11, 7, 0, 7); c.fill(); });
+  },
+  fussball(c, t) {
+    const z = (t * 0.9) % 2.5, bx = z < 0.8 ? 10 : 10 + (z - 0.8) * 70, by = z < 0.8 ? 40 : 40 - (z - 0.8) * 30;
+    c.fillStyle = '#7cbf5a'; c.fillRect(-120, 66, 240, 12);
+    const w = z < 0.8 ? -0.9 + z * 1.2 : 0.1;
+    c.save(); c.translate(-40, -20); c.rotate(w); c.fillStyle = '#2f6fb0'; rundRechteck(c, -10, 0, 20, 62, 6); c.fill();
+    c.fillStyle = '#2b3a45'; rundRechteck(c, -10, 52, 44, 18, 6); c.fill(); c.restore();
+    c.fillStyle = '#fff'; c.strokeStyle = '#2b3a45'; c.lineWidth = 2; c.beginPath(); c.arc(bx, by, 22, 0, 7); c.fill(); c.stroke();
+    c.fillStyle = '#2b3a45'; c.beginPath(); for (let k = 0; k < 5; k++) { const a = k / 5 * 6.283 - 1.57; c.lineTo(bx + Math.cos(a) * 8, by + Math.sin(a) * 8); } c.fill();
+  },
+  herdtopf(c, t) {
+    c.fillStyle = '#d8dee2'; rundRechteck(c, -95, 40, 190, 34, 8); c.fill();
+    const g = 0.7 + 0.3 * Math.sin(t * 3); c.fillStyle = `rgba(230,60,30,${g})`; c.beginPath(); c.ellipse(0, 38, 60, 9, 0, 0, 7); c.fill();
+    c.fillStyle = '#7f8c95'; rundRechteck(c, -55, -25, 110, 58, 6); c.fill(); c.fillStyle = '#5d6b75'; c.fillRect(-72, -18, 18, 7); c.fillRect(54, -18, 18, 7);
+    c.strokeStyle = 'rgba(150,160,170,.8)'; c.lineWidth = 3; c.lineCap = 'round';
+    for (let k = -1; k <= 1; k++) { const x = k * 25, y0 = -32 - (t * 12 % 8); c.beginPath(); c.moveTo(x, y0); c.bezierCurveTo(x + 9, y0 - 12, x - 9, y0 - 24, x, y0 - 36); c.stroke(); } c.lineCap = 'butt';
+  },
+  kegel(c, t) {
+    const z = (t * 0.7) % 3, bx = Math.min(-100 + z * 70, 20), fall = z > 1.7 ? Math.min((z - 1.7) * 1.6, 1.2) : 0;
+    c.fillStyle = '#d9b382'; c.fillRect(-120, 58, 240, 8);
+    c.fillStyle = '#2b3a45'; c.beginPath(); c.arc(bx, 36, 22, 0, 7); c.fill();
+    [40, 70, 100].forEach((x, i) => { c.save(); c.translate(x, 58); c.rotate(fall * (0.8 + i * 0.2)); c.fillStyle = '#fff'; c.strokeStyle = '#8a979f'; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(-8, 0); c.quadraticCurveTo(-13, -30, -5, -42); c.quadraticCurveTo(-10, -52, 0, -62); c.quadraticCurveTo(10, -52, 5, -42); c.quadraticCurveTo(13, -30, 8, 0); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#C00000'; c.fillRect(-6, -46, 12, 4); c.restore(); });
+  },
+  feder(c, t) {
+    c.fillStyle = '#e9c39b'; c.beginPath(); c.ellipse(-78, 0, 22, 30, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(78, 0, 22, 30, 0, 0, 7); c.fill();
+    c.strokeStyle = '#5d6b75'; c.lineWidth = 4; c.beginPath(); c.moveTo(-58, 0);
+    for (let i = 0; i <= 14; i++) c.lineTo(-56 + i * 8, i % 2 ? -22 : 22); c.lineTo(58, 0); c.stroke();
+    c.fillStyle = '#C00000'; c.beginPath(); c.moveTo(-30, -48); c.lineTo(-10, -40); c.lineTo(-30, -32); c.fill(); c.beginPath(); c.moveTo(30, -48); c.lineTo(10, -40); c.lineTo(30, -32); c.fill();
+  },
+  tee(c, t) {
+    c.fillStyle = '#405564'; c.beginPath(); c.moveTo(-45, -20); c.lineTo(45, -20); c.lineTo(35, 50); c.lineTo(-35, 50); c.fill();
+    c.strokeStyle = '#405564'; c.lineWidth = 8; c.beginPath(); c.arc(50, 10, 16, -1.2, 1.4); c.stroke();
+    c.fillStyle = '#b5651d'; c.fillRect(-42, -20, 84, 8); c.fillStyle = '#c9d2d8'; c.beginPath(); c.ellipse(0, 56, 62, 9, 0, 0, 7); c.fill();
+    c.strokeStyle = 'rgba(150,160,170,.8)'; c.lineWidth = 4; c.lineCap = 'round';
+    for (let k = -1; k <= 1; k++) { c.beginPath(); const y0 = -30 - (t * 12 % 8); c.moveTo(k * 20, y0); c.bezierCurveTo(k * 20 + 12, y0 - 15, k * 20 - 12, y0 - 30, k * 20, y0 - 45); c.stroke(); }
+    c.lineCap = 'butt';
+  },
+  lampe(c, t) {
+    c.fillStyle = 'rgba(255,214,90,.45)'; c.beginPath(); c.moveTo(20, -18); c.lineTo(100, -60); c.lineTo(100, 60); c.lineTo(20, 18); c.fill();
+    c.fillStyle = '#405564'; rundRechteck(c, -90, -14, 90, 28, 8); c.fill(); c.beginPath(); c.moveTo(0, -14); c.lineTo(22, -24); c.lineTo(22, 24); c.lineTo(0, 14); c.fill();
+    c.fillStyle = '#ffd65a'; c.fillRect(20, -20, 5, 40); c.fillStyle = '#C00000'; c.fillRect(-55, -20, 16, 6);
+  },
+  kerze(c, t) {
+    c.fillStyle = '#f3ead8'; c.fillRect(-22, -10, 44, 70); c.strokeStyle = '#d9cdb4'; c.strokeRect(-22, -10, 44, 70);
+    c.strokeStyle = '#2b3a45'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -10); c.lineTo(0, -20); c.stroke();
+    const f = 1 + 0.06 * Math.sin(t * 9);
+    c.fillStyle = 'rgba(255,214,90,.35)'; c.beginPath(); c.arc(0, -40, 40, 0, 7); c.fill();
+    c.fillStyle = '#e07b00'; c.beginPath(); c.ellipse(0, -38, 12, 24 * f, 0, 0, 7); c.fill();
+    c.fillStyle = '#ffd65a'; c.beginPath(); c.ellipse(0, -33, 6, 13 * f, 0, 0, 7); c.fill();
+  },
+  sonne(c, t) {
+    c.save(); c.rotate(t * 0.3); c.strokeStyle = '#f5b301'; c.lineWidth = 6; c.lineCap = 'round';
+    for (let k = 0; k < 12; k++) { c.rotate(Math.PI / 6); c.beginPath(); c.moveTo(0, -48); c.lineTo(0, -66); c.stroke(); } c.restore(); c.lineCap = 'butt';
+    const g = c.createRadialGradient(-10, -10, 5, 0, 0, 42); g.addColorStop(0, '#ffe27a'); g.addColorStop(1, '#f5a201');
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, 40, 0, 7); c.fill();
+  },
+  auto(c, t) {
+    c.strokeStyle = 'rgba(64,85,100,.45)'; c.lineWidth = 3; for (let k = 0; k < 3; k++) { const x = -110 + ((t * 60 + k * 18) % 30); c.beginPath(); c.moveTo(x, -12 + k * 14); c.lineTo(x + 26, -12 + k * 14); c.stroke(); }
+    c.fillStyle = '#C00000'; rundRechteck(c, -75, -10, 150, 36, 10); c.fill();
+    c.beginPath(); c.moveTo(-40, -10); c.lineTo(-22, -38); c.lineTo(30, -38); c.lineTo(50, -10); c.fill();
+    c.fillStyle = '#cfe6f7'; c.beginPath(); c.moveTo(-32, -12); c.lineTo(-18, -32); c.lineTo(2, -32); c.lineTo(2, -12); c.fill(); c.beginPath(); c.moveTo(8, -12); c.lineTo(8, -32); c.lineTo(27, -32); c.lineTo(42, -12); c.fill();
+    c.fillStyle = '#2b3a45'; [-42, 42].forEach(x => { c.beginPath(); c.arc(x, 28, 15, 0, 7); c.fill(); });
+    c.fillStyle = '#b7c1c8'; [-42, 42].forEach(x => { c.beginPath(); c.arc(x, 28, 6, 0, 7); c.fill(); });
+    c.fillStyle = '#9aa7af'; c.fillRect(-110, 44, 220, 5);
+  },
+  skispringer(c, t) {
+    c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(-100, -20); c.lineTo(-30, -20); c.lineTo(100, 70); c.lineTo(-100, 70); c.fill();
+    c.strokeStyle = '#7a8790'; c.lineWidth = 5; c.beginPath(); c.moveTo(-100, -20); c.lineTo(-30, -20); c.lineTo(100, 70); c.stroke();
+    c.strokeStyle = '#2f6fb0'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-92, -24); c.lineTo(-30, -24); c.stroke();
+    c.strokeStyle = '#2b3a45'; c.lineWidth = 6; c.beginPath(); c.moveTo(-60, -26); c.lineTo(-66, -48); c.lineTo(-56, -70); c.moveTo(-62, -60); c.lineTo(-44, -50); c.moveTo(-62, -62); c.lineTo(-80, -52); c.stroke();
+    c.lineCap = 'butt'; c.fillStyle = '#C00000'; c.beginPath(); c.arc(-54, -80, 9, 0, 7); c.fill();
+    c.strokeStyle = '#C00000'; c.lineWidth = 2; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(-40, -20); c.lineTo(-40, 66); c.stroke(); c.setLineDash([]);
+    c.fillStyle = '#5d6b75'; c.font = 'bold 14px sans-serif'; c.fillText('Höhe', -34, 30);
+  },
+  gummi(c, t) {
+    const baer = (x, y, farbe) => { c.fillStyle = farbe; c.beginPath(); c.arc(x, y - 22, 13, 0, 7); c.arc(x - 10, y - 33, 5, 0, 7); c.arc(x + 10, y - 33, 5, 0, 7); c.fill();
+      c.beginPath(); c.ellipse(x, y + 2, 16, 20, 0, 0, 7); c.fill(); c.beginPath(); c.arc(x - 15, y - 6, 6, 0, 7); c.arc(x + 15, y - 6, 6, 0, 7); c.arc(x - 9, y + 20, 7, 0, 7); c.arc(x + 9, y + 20, 7, 0, 7); c.fill(); };
+    baer(-55, 10, 'rgba(200,30,40,.85)'); baer(0, 0, 'rgba(240,170,20,.9)'); baer(55, 10, 'rgba(70,170,70,.85)');
+  },
+  blitz(c, t) {
+    c.fillStyle = '#5d6b75'; [[-50, -50, 34], [-10, -60, 40], [35, -50, 32], [0, -42, 40]].forEach(([x, y, r]) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); });
+    const an = Math.sin(t * 2.5) > -0.3;
+    c.fillStyle = an ? '#ffd65a' : '#c9a94a'; c.beginPath(); c.moveTo(-5, -30); c.lineTo(-28, 20); c.lineTo(-6, 18); c.lineTo(-20, 66); c.lineTo(26, 6); c.lineTo(4, 8); c.lineTo(20, -30); c.fill();
+  },
+  uran(c, t) {
+    c.strokeStyle = '#2f6fb0'; c.lineWidth = 3;
+    for (let k = 0; k < 3; k++) { c.beginPath(); c.ellipse(0, 0, 68, 24, k * Math.PI / 3 + t * 0.4, 0, 7); c.stroke(); }
+    c.fillStyle = '#C00000'; [[-8, -6], [8, -6], [0, 8], [-8, 8], [8, 6]].forEach(([x, y], i) => { c.fillStyle = i % 2 ? '#C00000' : '#405564'; c.beginPath(); c.arc(x, y, 9, 0, 7); c.fill(); });
+    c.fillStyle = '#d4a72c'; for (let k = 0; k < 3; k++) { const a = t * 2 + k * 2.09; c.beginPath(); c.arc(68 * Math.cos(a), 24 * Math.sin(a), 6, 0, 7); c.fill(); }
+  }
+};
+
+/* ---------- Bildkacheln (Was ist Energie? / Energieformen / Strommix) ---------- */
+Object.assign(ICONS, {
+  herd(c, t) {
+    c.fillStyle = '#d8dee2'; rundRechteck(c, -95, 10, 190, 60, 8); c.fill();
+    c.fillStyle = '#2b3a45'; rundRechteck(c, -95, -10, 190, 24, 6); c.fill();
+    const g = 0.7 + 0.3 * Math.sin(t * 3);
+    [-45, 45].forEach((x, i) => { c.fillStyle = i ? `rgba(230,60,30,${g})` : '#5d6b75'; c.beginPath(); c.ellipse(x, -2, 34, 9, 0, 0, 7); c.fill(); });
+    c.strokeStyle = 'rgba(230,90,40,.55)'; c.lineWidth = 3; for (let k = 0; k < 3; k++) { const x = 30 + k * 15, y0 = -18 - (t * 14 % 10); c.beginPath(); c.moveTo(x, y0); c.bezierCurveTo(x + 8, y0 - 14, x - 8, y0 - 26, x, y0 - 40); c.stroke(); }
+    c.fillStyle = '#9aa7af'; [-60, -20, 20, 60].forEach(x => { c.beginPath(); c.arc(x, 40, 6, 0, 7); c.fill(); });
+  },
+  wind(c, t) {
+    c.fillStyle = '#e3e7ea'; c.beginPath(); c.moveTo(-6, 70); c.lineTo(-3, -20); c.lineTo(3, -20); c.lineTo(6, 70); c.fill();
+    c.save(); c.translate(0, -22); c.rotate(t * 2.2); c.fillStyle = '#fff'; c.strokeStyle = '#8a979f'; c.lineWidth = 1.5;
+    for (let k = 0; k < 3; k++) { c.rotate(2 * Math.PI / 3); c.beginPath(); c.moveTo(-4, 0); c.lineTo(-2, -62); c.lineTo(5, -62); c.lineTo(5, 0); c.closePath(); c.fill(); c.stroke(); }
+    c.fillStyle = '#5d6b75'; c.beginPath(); c.arc(0, 0, 6, 0, 7); c.fill(); c.restore();
+    c.strokeStyle = 'rgba(64,85,100,.45)'; c.lineWidth = 3; c.lineCap = 'round';
+    for (let k = 0; k < 3; k++) { const x = -110 + ((t * 70 + k * 25) % 60); c.beginPath(); c.moveTo(x, -50 + k * 25); c.lineTo(x + 30, -50 + k * 25); c.stroke(); } c.lineCap = 'butt';
+  },
+  birne(c, t) {
+    c.fillStyle = 'rgba(255,214,90,.35)'; c.beginPath(); c.arc(0, -15, 62, 0, 7); c.fill();
+    c.fillStyle = '#fff2b8'; c.beginPath(); c.arc(0, -20, 38, 0, 7); c.fill(); c.strokeStyle = '#d4a72c'; c.lineWidth = 2; c.stroke();
+    c.strokeStyle = '#e07b00'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-10, 0); c.lineTo(-10, -18); c.lineTo(-4, -26); c.lineTo(2, -18); c.lineTo(8, -26); c.lineTo(10, -18); c.lineTo(10, 0); c.stroke();
+    c.fillStyle = '#9aa7af'; c.fillRect(-16, 14, 32, 22); c.strokeStyle = '#7a8790'; c.lineWidth = 2; for (let y = 18; y < 36; y += 6) { c.beginPath(); c.moveTo(-16, y); c.lineTo(16, y); c.stroke(); }
+    c.strokeStyle = 'rgba(192,0,0,.5)'; c.lineWidth = 3; for (let k = -1; k <= 1; k += 2) { const y0 = -40 - (t * 12 % 8); c.beginPath(); c.moveTo(k * 55, y0 + 30); c.bezierCurveTo(k * 62, y0 + 18, k * 48, y0 + 8, k * 55, y0 - 6); c.stroke(); }
+  },
+  bogen(c, t) {
+    const z = 18 + 10 * (Math.sin(t * 1.5) * 0.5 + 0.5);
+    c.strokeStyle = '#7f4f24'; c.lineWidth = 7; c.beginPath(); c.moveTo(-10, -70); c.quadraticCurveTo(60, 0, -10, 70); c.stroke();
+    c.strokeStyle = '#2b3a45'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(-10, -70); c.lineTo(-10 - z, 0); c.lineTo(-10, 70); c.stroke();
+    c.strokeStyle = '#5d6b75'; c.lineWidth = 3; c.beginPath(); c.moveTo(-10 - z, 0); c.lineTo(95, 0); c.stroke();
+    c.fillStyle = '#C00000'; c.beginPath(); c.moveTo(95, 0); c.lineTo(80, -7); c.lineTo(80, 7); c.fill();
+    c.fillStyle = '#2f6fb0'; c.beginPath(); c.moveTo(-10 - z, 0); c.lineTo(-24 - z, -8); c.lineTo(-20 - z, 0); c.lineTo(-24 - z, 8); c.fill();
+  }
+});
+const TEILE = [["A", "2.1", "Energie als physikalische Größe"], ["B", "2.2", "Energieformen"], ["C", "2.3", "Energieträger"], ["D", "2.4", "Energieumwandlung"], ["E", "2.5", "Energieübertragung"], ["F", "★", "Gemischt – fit für die LK"]];
+const AUFGABEN = [{"typ": "luecke", "frage": "<b>Ergänze</b> die physikalische Bedeutung von Energie.", "text": "Ein Körper besitzt Energie, wenn er {0} verrichten, {1} abgeben oder {2} aussenden kann.", "luecken": [[["Arbeit", "Wärme", "Licht"], 0], [["Wärme", "Arbeit", "Licht"], 0], [["Licht", "Arbeit", "Wärme"], 0]], "frei": true, "tipp": "Denk an die drei Versuche: Feder, heißer Tee und Taschenlampe.", "teil": "A"}, {"typ": "bildwahl", "frage": "Alle diese Körper haben Energie. <b>Gib</b> alle Körper <b>an</b>, die <b>Licht aussenden</b> können.", "karten": [{"icon": "sonne", "titel": "Sonne", "hg": "#dcecf8"}, {"icon": "kerze", "titel": "brennende Kerze", "hg": "#3a3f47"}, {"icon": "feder", "titel": "gespannte Feder", "hg": "#eef5fb"}, {"icon": "lampe", "titel": "Taschenlampe", "hg": "#2b3a45"}, {"icon": "tee", "titel": "heißer Tee", "hg": "#fbf3e6"}, {"icon": "auto", "titel": "fahrendes Auto", "hg": "#eef5fb"}], "ok": [0, 1, 3], "tipp": "Licht sendet alles aus, was leuchtet.", "teil": "A"}, {"typ": "bildwahl", "frage": "<b>Gib</b> alle Körper <b>an</b>, die <b>Wärme abgeben</b> können.", "karten": [{"icon": "herd", "titel": "heiße Herdplatte", "hg": "#fbf3e6"}, {"icon": "bogen", "titel": "gespannter Bogen", "hg": "#eef5fb"}, {"icon": "tee", "titel": "heißer Tee", "hg": "#fbf3e6"}, {"icon": "wind", "titel": "Wind am Windrad", "hg": "#dcecf8"}, {"icon": "kerze", "titel": "brennende Kerze", "hg": "#3a3f47"}, {"icon": "skispringer", "titel": "Skispringer oben auf der Schanze", "hg": "#dcecf8"}], "ok": [0, 2, 4], "tipp": "Wärme geben Körper ab, die wärmer sind als ihre Umgebung.", "teil": "A"}, {"typ": "zuordnen", "frage": "<b>Ordne</b> jedem Beispiel die Fähigkeit <b>zu</b>, die hier genutzt wird.", "paare": [["Ein Hammer schlägt einen Nagel ins Holz.", "Arbeit verrichten"], ["Eine Wärmflasche wärmt die kalten Füße.", "Wärme abgeben"], ["Ein Glühwürmchen leuchtet in der Nacht.", "Licht aussenden"], ["Ein Bogen schießt einen Pfeil ab.", "Arbeit verrichten"], ["Ein Heizkörper wärmt das Klassenzimmer.", "Wärme abgeben"], ["Ein Handydisplay leuchtet.", "Licht aussenden"]], "ziele": ["Arbeit verrichten", "Wärme abgeben", "Licht aussenden"], "tipp": "Arbeit verrichten heißt: etwas bewegen, anheben oder verformen.", "teil": "A"}, {"typ": "luecke", "frage": "Energie ist eine physikalische Größe. <b>Gib</b> Formelzeichen und Einheit <b>an</b>. Nutze dein Tafelwerk.", "text": "Das Formelzeichen der Energie ist {0}. Die Einheit ist {1}.", "luecken": [[["E", "F", "W"], 0], [["1 Joule (1 J)", "1 Newton (1 N)", "1 Kilogramm (1 kg)"], 0]], "tipp": "Die Einheit ist nach dem englischen Physiker James Prescott Joule benannt.", "teil": "A"}, {"typ": "zuordnen", "frage": "Auf einer Packung Haferflocken steht: <b>E = 1 560 kJ</b>. <b>Ordne</b> jedem Teil die richtige Bezeichnung <b>zu</b>.", "paare": [["E", "Formelzeichen"], ["1 560", "Zahlenwert"], ["kJ", "Einheit"]], "ziele": ["Formelzeichen", "Zahlenwert", "Einheit"], "tipp": "Die Einheit steht immer hinter der Zahl.", "teil": "A"}, {"typ": "zahl", "frage": "<b>Rechne</b> 3 kJ in Joule <b>um</b>.", "wert": 3000, "einheit": "J", "einheiten": ["J", "kJ", "MJ"], "tipp": "Von kJ zu J gehst du zur <b>kleineren Einheit</b>.<svg class=\"kommahilfe\" style=\"max-width:230px\" viewBox=\"0 0 260 124\" role=\"img\" aria-label=\"kJ zu J: · 1 000\"><g font-family=\"sans-serif\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#2b3a45\"><rect x=\"20\" y=\"42\" width=\"70\" height=\"38\" rx=\"8\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"2\"/><text x=\"55\" y=\"68\">J</text><rect x=\"170\" y=\"42\" width=\"70\" height=\"38\" rx=\"8\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"2\"/><text x=\"205\" y=\"68\">kJ</text></g><path d=\"M200 84 Q130 126 66 88\" fill=\"none\" stroke=\"#2f6fb0\" stroke-width=\"2.5\"/><polygon points=\"61,82 75,87 66,96\" fill=\"#2f6fb0\"/><text x=\"130\" y=\"117\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#2f6fb0\">· 1 000</text></svg>Beim <b>Multiplizieren mit 1 000</b> verschiebst du das <b>Komma um 3 Stellen nach rechts</b>. Fehlende Stellen füllst du mit <b>Nullen</b> auf.<svg class=\"kommahilfe\" style=\"max-width:214px\" viewBox=\"0 0 186 116\" role=\"img\" aria-label=\"Komma um 3 Stellen verschieben\"><rect x=\"20\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"1.5\" /><text x=\"35.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#2b3a45\">3</text><rect x=\"54\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#f3f5f7\" stroke=\"#b9c4cc\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"/><text x=\"69.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#8a98a3\">0</text><rect x=\"88\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#f3f5f7\" stroke=\"#b9c4cc\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"/><text x=\"103.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#8a98a3\">0</text><rect x=\"122\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#f3f5f7\" stroke=\"#b9c4cc\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"/><text x=\"137.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#8a98a3\">0</text><text x=\"52\" y=\"66\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"30\" font-weight=\"bold\" fill=\"#b9c4cc\">,</text><text x=\"154\" y=\"66\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"30\" font-weight=\"bold\" fill=\"#C00000\">,</text><path d=\"M52 74 Q69.0 98 83 76\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2\"/><path d=\"M86 74 Q103.0 98 117 76\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2\"/><path d=\"M120 74 Q137.0 98 151 76\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2\"/><polygon points=\"154,70 151,82 143,74\" fill=\"#C00000\"/><text x=\"93.0\" y=\"112\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#C00000\">3 Stellen nach rechts</text></svg><b>3 kJ = 3 000 J</b>", "teil": "A"}, {"typ": "zahl", "frage": "<b>Rechne</b> 7 200 J in Kilojoule <b>um</b>.", "wert": 7.2, "einheit": "kJ", "einheiten": ["J", "kJ", "MJ"], "tipp": "Von J zu kJ gehst du zur <b>größeren Einheit</b>.<svg class=\"kommahilfe\" style=\"max-width:230px\" viewBox=\"0 0 260 124\" role=\"img\" aria-label=\"J zu kJ: : 1 000\"><g font-family=\"sans-serif\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#2b3a45\"><rect x=\"20\" y=\"42\" width=\"70\" height=\"38\" rx=\"8\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"2\"/><text x=\"55\" y=\"68\">J</text><rect x=\"170\" y=\"42\" width=\"70\" height=\"38\" rx=\"8\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"2\"/><text x=\"205\" y=\"68\">kJ</text></g><path d=\"M60 38 Q130 -4 194 34\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2.5\"/><polygon points=\"199,40 185,35 194,26\" fill=\"#C00000\"/><text x=\"130\" y=\"16\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#C00000\">: 1 000</text></svg>Beim <b>Dividieren durch 1 000</b> verschiebst du das <b>Komma um 3 Stellen nach links</b>.<svg class=\"kommahilfe\" style=\"max-width:214px\" viewBox=\"0 0 186 116\" role=\"img\" aria-label=\"Komma um 3 Stellen verschieben\"><rect x=\"20\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"1.5\" /><text x=\"35.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#2b3a45\">7</text><rect x=\"54\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"1.5\" /><text x=\"69.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#2b3a45\">2</text><rect x=\"88\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"1.5\" /><text x=\"103.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#2b3a45\">0</text><rect x=\"122\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"1.5\" /><text x=\"137.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#2b3a45\">0</text><text x=\"154\" y=\"66\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"30\" font-weight=\"bold\" fill=\"#b9c4cc\">,</text><text x=\"52\" y=\"66\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"30\" font-weight=\"bold\" fill=\"#C00000\">,</text><path d=\"M154 74 Q137.0 98 123 76\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2\"/><path d=\"M120 74 Q103.0 98 89 76\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2\"/><path d=\"M86 74 Q69.0 98 55 76\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2\"/><polygon points=\"52,70 55,82 63,74\" fill=\"#C00000\"/><text x=\"93.0\" y=\"112\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#C00000\">3 Stellen nach links</text></svg><b>7 200 J = 7,2 kJ</b>", "teil": "A"}, {"typ": "zahl", "frage": "<b>Rechne</b> 0,8 kJ in Joule <b>um</b>.", "wert": 800, "einheit": "J", "einheiten": ["J", "kJ", "MJ"], "tipp": "Von kJ zu J gehst du zur <b>kleineren Einheit</b>.<svg class=\"kommahilfe\" style=\"max-width:230px\" viewBox=\"0 0 260 124\" role=\"img\" aria-label=\"kJ zu J: · 1 000\"><g font-family=\"sans-serif\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#2b3a45\"><rect x=\"20\" y=\"42\" width=\"70\" height=\"38\" rx=\"8\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"2\"/><text x=\"55\" y=\"68\">J</text><rect x=\"170\" y=\"42\" width=\"70\" height=\"38\" rx=\"8\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"2\"/><text x=\"205\" y=\"68\">kJ</text></g><path d=\"M200 84 Q130 126 66 88\" fill=\"none\" stroke=\"#2f6fb0\" stroke-width=\"2.5\"/><polygon points=\"61,82 75,87 66,96\" fill=\"#2f6fb0\"/><text x=\"130\" y=\"117\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#2f6fb0\">· 1 000</text></svg>Beim <b>Multiplizieren mit 1 000</b> verschiebst du das <b>Komma um 3 Stellen nach rechts</b>. Fehlende Stellen füllst du mit <b>Nullen</b> auf.<svg class=\"kommahilfe\" style=\"max-width:214px\" viewBox=\"0 0 186 116\" role=\"img\" aria-label=\"Komma um 3 Stellen verschieben\"><rect x=\"20\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"1.5\" /><text x=\"35.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#2b3a45\">0</text><rect x=\"54\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"1.5\" /><text x=\"69.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#2b3a45\">8</text><rect x=\"88\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#f3f5f7\" stroke=\"#b9c4cc\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"/><text x=\"103.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#8a98a3\">0</text><rect x=\"122\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#f3f5f7\" stroke=\"#b9c4cc\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"/><text x=\"137.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#8a98a3\">0</text><text x=\"52\" y=\"66\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"30\" font-weight=\"bold\" fill=\"#b9c4cc\">,</text><text x=\"154\" y=\"66\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"30\" font-weight=\"bold\" fill=\"#C00000\">,</text><path d=\"M52 74 Q69.0 98 83 76\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2\"/><path d=\"M86 74 Q103.0 98 117 76\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2\"/><path d=\"M120 74 Q137.0 98 151 76\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2\"/><polygon points=\"154,70 151,82 143,74\" fill=\"#C00000\"/><text x=\"93.0\" y=\"112\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#C00000\">3 Stellen nach rechts</text></svg><b>0,8 kJ = 800 J</b>", "teil": "A"}, {"typ": "zahl", "frage": "<b>Rechne</b> 750 J in Kilojoule <b>um</b>.", "wert": 0.75, "einheit": "kJ", "einheiten": ["J", "kJ", "MJ"], "tipp": "Von J zu kJ gehst du zur <b>größeren Einheit</b>.<svg class=\"kommahilfe\" style=\"max-width:230px\" viewBox=\"0 0 260 124\" role=\"img\" aria-label=\"J zu kJ: : 1 000\"><g font-family=\"sans-serif\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#2b3a45\"><rect x=\"20\" y=\"42\" width=\"70\" height=\"38\" rx=\"8\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"2\"/><text x=\"55\" y=\"68\">J</text><rect x=\"170\" y=\"42\" width=\"70\" height=\"38\" rx=\"8\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"2\"/><text x=\"205\" y=\"68\">kJ</text></g><path d=\"M60 38 Q130 -4 194 34\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2.5\"/><polygon points=\"199,40 185,35 194,26\" fill=\"#C00000\"/><text x=\"130\" y=\"16\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#C00000\">: 1 000</text></svg>Beim <b>Dividieren durch 1 000</b> verschiebst du das <b>Komma um 3 Stellen nach links</b>.<svg class=\"kommahilfe\" style=\"max-width:214px\" viewBox=\"0 0 186 116\" role=\"img\" aria-label=\"Komma um 3 Stellen verschieben\"><rect x=\"20\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"1.5\" /><text x=\"35.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#2b3a45\">0</text><rect x=\"54\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"1.5\" /><text x=\"69.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#2b3a45\">7</text><rect x=\"88\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"1.5\" /><text x=\"103.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#2b3a45\">5</text><rect x=\"122\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"1.5\" /><text x=\"137.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#2b3a45\">0</text><text x=\"154\" y=\"66\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"30\" font-weight=\"bold\" fill=\"#b9c4cc\">,</text><text x=\"52\" y=\"66\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"30\" font-weight=\"bold\" fill=\"#C00000\">,</text><path d=\"M154 74 Q137.0 98 123 76\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2\"/><path d=\"M120 74 Q103.0 98 89 76\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2\"/><path d=\"M86 74 Q69.0 98 55 76\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2\"/><polygon points=\"52,70 55,82 63,74\" fill=\"#C00000\"/><text x=\"93.0\" y=\"112\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#C00000\">3 Stellen nach links</text></svg><b>750 J = 0,75 kJ</b> Vor das Komma kommt eine <b>0</b>.", "teil": "A"}, {"typ": "zahl", "frage": "<b>Rechne</b> 2,5 MJ in Kilojoule <b>um</b>.", "wert": 2500, "einheit": "kJ", "einheiten": ["J", "kJ", "MJ"], "tipp": "Von MJ zu kJ gehst du zur <b>kleineren Einheit</b>.<svg class=\"kommahilfe\" style=\"max-width:230px\" viewBox=\"0 0 260 124\" role=\"img\" aria-label=\"MJ zu kJ: · 1 000\"><g font-family=\"sans-serif\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#2b3a45\"><rect x=\"20\" y=\"42\" width=\"70\" height=\"38\" rx=\"8\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"2\"/><text x=\"55\" y=\"68\">kJ</text><rect x=\"170\" y=\"42\" width=\"70\" height=\"38\" rx=\"8\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"2\"/><text x=\"205\" y=\"68\">MJ</text></g><path d=\"M200 84 Q130 126 66 88\" fill=\"none\" stroke=\"#2f6fb0\" stroke-width=\"2.5\"/><polygon points=\"61,82 75,87 66,96\" fill=\"#2f6fb0\"/><text x=\"130\" y=\"117\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#2f6fb0\">· 1 000</text></svg>Beim <b>Multiplizieren mit 1 000</b> verschiebst du das <b>Komma um 3 Stellen nach rechts</b>. Fehlende Stellen füllst du mit <b>Nullen</b> auf.<svg class=\"kommahilfe\" style=\"max-width:214px\" viewBox=\"0 0 186 116\" role=\"img\" aria-label=\"Komma um 3 Stellen verschieben\"><rect x=\"20\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"1.5\" /><text x=\"35.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#2b3a45\">2</text><rect x=\"54\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"1.5\" /><text x=\"69.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#2b3a45\">5</text><rect x=\"88\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#f3f5f7\" stroke=\"#b9c4cc\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"/><text x=\"103.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#8a98a3\">0</text><rect x=\"122\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#f3f5f7\" stroke=\"#b9c4cc\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"/><text x=\"137.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#8a98a3\">0</text><text x=\"52\" y=\"66\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"30\" font-weight=\"bold\" fill=\"#b9c4cc\">,</text><text x=\"154\" y=\"66\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"30\" font-weight=\"bold\" fill=\"#C00000\">,</text><path d=\"M52 74 Q69.0 98 83 76\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2\"/><path d=\"M86 74 Q103.0 98 117 76\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2\"/><path d=\"M120 74 Q137.0 98 151 76\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2\"/><polygon points=\"154,70 151,82 143,74\" fill=\"#C00000\"/><text x=\"93.0\" y=\"112\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#C00000\">3 Stellen nach rechts</text></svg><b>2,5 MJ = 2 500 kJ</b>", "teil": "A"}, {"typ": "zahl", "frage": "<b>Rechne</b> 1 200 kJ in Megajoule <b>um</b>.", "wert": 1.2, "einheit": "MJ", "einheiten": ["J", "kJ", "MJ"], "tipp": "Von kJ zu MJ gehst du zur <b>größeren Einheit</b>.<svg class=\"kommahilfe\" style=\"max-width:230px\" viewBox=\"0 0 260 124\" role=\"img\" aria-label=\"kJ zu MJ: : 1 000\"><g font-family=\"sans-serif\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#2b3a45\"><rect x=\"20\" y=\"42\" width=\"70\" height=\"38\" rx=\"8\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"2\"/><text x=\"55\" y=\"68\">kJ</text><rect x=\"170\" y=\"42\" width=\"70\" height=\"38\" rx=\"8\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"2\"/><text x=\"205\" y=\"68\">MJ</text></g><path d=\"M60 38 Q130 -4 194 34\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2.5\"/><polygon points=\"199,40 185,35 194,26\" fill=\"#C00000\"/><text x=\"130\" y=\"16\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#C00000\">: 1 000</text></svg>Beim <b>Dividieren durch 1 000</b> verschiebst du das <b>Komma um 3 Stellen nach links</b>.<svg class=\"kommahilfe\" style=\"max-width:214px\" viewBox=\"0 0 186 116\" role=\"img\" aria-label=\"Komma um 3 Stellen verschieben\"><rect x=\"20\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"1.5\" /><text x=\"35.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#2b3a45\">1</text><rect x=\"54\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"1.5\" /><text x=\"69.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#2b3a45\">2</text><rect x=\"88\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"1.5\" /><text x=\"103.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#2b3a45\">0</text><rect x=\"122\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"1.5\" /><text x=\"137.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#2b3a45\">0</text><text x=\"154\" y=\"66\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"30\" font-weight=\"bold\" fill=\"#b9c4cc\">,</text><text x=\"52\" y=\"66\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"30\" font-weight=\"bold\" fill=\"#C00000\">,</text><path d=\"M154 74 Q137.0 98 123 76\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2\"/><path d=\"M120 74 Q103.0 98 89 76\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2\"/><path d=\"M86 74 Q69.0 98 55 76\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2\"/><polygon points=\"52,70 55,82 63,74\" fill=\"#C00000\"/><text x=\"93.0\" y=\"112\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#C00000\">3 Stellen nach links</text></svg><b>1 200 kJ = 1,2 MJ</b>", "teil": "A"}, {"typ": "zahl", "frage": "Ein Müsliriegel liefert 420 kJ. <b>Gib</b> die Energie in Joule <b>an</b>.", "wert": 420000, "einheit": "J", "einheiten": ["J", "kJ", "MJ"], "tipp": "Von kJ zu J gehst du zur <b>kleineren Einheit</b>.<svg class=\"kommahilfe\" style=\"max-width:230px\" viewBox=\"0 0 260 124\" role=\"img\" aria-label=\"kJ zu J: · 1 000\"><g font-family=\"sans-serif\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#2b3a45\"><rect x=\"20\" y=\"42\" width=\"70\" height=\"38\" rx=\"8\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"2\"/><text x=\"55\" y=\"68\">J</text><rect x=\"170\" y=\"42\" width=\"70\" height=\"38\" rx=\"8\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"2\"/><text x=\"205\" y=\"68\">kJ</text></g><path d=\"M200 84 Q130 126 66 88\" fill=\"none\" stroke=\"#2f6fb0\" stroke-width=\"2.5\"/><polygon points=\"61,82 75,87 66,96\" fill=\"#2f6fb0\"/><text x=\"130\" y=\"117\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#2f6fb0\">· 1 000</text></svg>Beim <b>Multiplizieren mit 1 000</b> verschiebst du das <b>Komma um 3 Stellen nach rechts</b>. Fehlende Stellen füllst du mit <b>Nullen</b> auf.<svg class=\"kommahilfe\" style=\"max-width:292px\" viewBox=\"0 0 254 116\" role=\"img\" aria-label=\"Komma um 3 Stellen verschieben\"><rect x=\"20\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"1.5\" /><text x=\"35.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#2b3a45\">4</text><rect x=\"54\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"1.5\" /><text x=\"69.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#2b3a45\">2</text><rect x=\"88\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"1.5\" /><text x=\"103.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#2b3a45\">0</text><rect x=\"122\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#f3f5f7\" stroke=\"#b9c4cc\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"/><text x=\"137.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#8a98a3\">0</text><rect x=\"156\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#f3f5f7\" stroke=\"#b9c4cc\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"/><text x=\"171.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#8a98a3\">0</text><rect x=\"190\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#f3f5f7\" stroke=\"#b9c4cc\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"/><text x=\"205.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#8a98a3\">0</text><text x=\"120\" y=\"66\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"30\" font-weight=\"bold\" fill=\"#b9c4cc\">,</text><text x=\"222\" y=\"66\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"30\" font-weight=\"bold\" fill=\"#C00000\">,</text><path d=\"M120 74 Q137.0 98 151 76\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2\"/><path d=\"M154 74 Q171.0 98 185 76\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2\"/><path d=\"M188 74 Q205.0 98 219 76\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2\"/><polygon points=\"222,70 219,82 211,74\" fill=\"#C00000\"/><text x=\"127.0\" y=\"112\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#C00000\">3 Stellen nach rechts</text></svg><b>420 kJ = 420 000 J</b>", "teil": "A"}, {"typ": "mc", "frage": "Ein Apfel liefert 250 kJ, ein Schokoriegel 1 100 kJ, ein Teller Nudeln 1,5 MJ. <b>Gib an</b>, was am meisten Energie liefert.", "opt": ["der Teller Nudeln", "der Schokoriegel", "der Apfel", "Alle liefern gleich viel."], "ok": 0, "tipp": "Rechne zuerst alles in dieselbe Einheit um: 1,5 MJ = 1 500 kJ.", "teil": "A"}, {"typ": "zuordnen", "frage": "Für jede Energieform gibt es einen Fachbegriff und einen Alltagsbegriff. <b>Ordne</b> zu.", "paare": [["kinetische Energie", "Bewegungsenergie"], ["potenzielle Energie", "Lageenergie"], ["thermische Energie", "Wärmeenergie"], ["Strahlungsenergie", "Lichtenergie"]], "ziele": ["Bewegungsenergie", "Lageenergie", "Wärmeenergie", "Lichtenergie"], "tipp": "<i>kinetisch</i> kommt vom griechischen Wort für „bewegen“, <i>thermisch</i> vom griechischen Wort für „warm“.", "teil": "B"}, {"typ": "luecke", "frage": "<b>Gib</b> die Formelzeichen <b>an</b>.", "text": "Bewegungsenergie: {0}<br>Lageenergie: {1}<br>Wärmeenergie: {2}", "luecken": [[["Eₖᵢₙ", "Eₚₒₜ", "Eₜₕₑᵣₘ"], 0], [["Eₚₒₜ", "Eₖᵢₙ", "Eₜₕₑᵣₘ"], 0], [["Eₜₕₑᵣₘ", "Eₖᵢₙ", "Eₚₒₜ"], 0]], "tipp": "Der kleine Index ist eine Abkürzung des Fachbegriffs: <i>kin</i>etisch, <i>pot</i>enziell, <i>therm</i>isch.", "teil": "B"}, {"typ": "bildzuord", "frage": "<b>Gib</b> zu jedem Bild die Energieform <b>an</b>, die der Körper vor allem hat.", "karten": [{"icon": "auto", "titel": "fahrendes Auto", "hg": "#eef5fb", "ok": "kinetische Energie (Bewegungsenergie)"}, {"icon": "skispringer", "titel": "Skispringer oben auf der Schanze", "hg": "#dcecf8", "ok": "potenzielle Energie (Lageenergie)"}, {"icon": "feder", "titel": "gespannte Feder", "hg": "#eef5fb", "ok": "Spannenergie"}, {"icon": "tee", "titel": "heißer Tee", "hg": "#fbf3e6", "ok": "thermische Energie (Wärmeenergie)"}, {"icon": "kohle", "titel": "Braunkohle", "hg": "#eef5fb", "ok": "chemische Energie"}, {"icon": "lampe", "titel": "leuchtende Taschenlampe", "hg": "#2b3a45", "ok": "Strahlungsenergie (Lichtenergie)"}], "ziele": ["potenzielle Energie (Lageenergie)", "kinetische Energie (Bewegungsenergie)", "Spannenergie", "thermische Energie (Wärmeenergie)", "chemische Energie", "Strahlungsenergie (Lichtenergie)"], "tipp": "Frag dich: Bewegt sich der Körper? Ist er weit oben? Ist er gespannt, heiß, ein Brennstoff oder leuchtet er?", "teil": "B"}, {"typ": "zuordnen", "frage": "Diese Beispiele kommen in den Bildern nicht vor. <b>Ordne</b> jedem Beispiel die Energieform <b>zu</b>, die es vor allem hat.", "paare": [["ein Schlitten oben auf dem Berg", "potenzielle Energie (Lageenergie)"], ["ein rollender Fußball", "kinetische Energie (Bewegungsenergie)"], ["Benzin im Tank", "chemische Energie"], ["ein gespanntes Gummiband", "Spannenergie"], ["eine heiße Suppe", "thermische Energie (Wärmeenergie)"], ["ein Pausenbrot", "chemische Energie"]], "ziele": ["potenzielle Energie (Lageenergie)", "kinetische Energie (Bewegungsenergie)", "Spannenergie", "thermische Energie (Wärmeenergie)", "chemische Energie"], "tipp": "Nahrung und Brennstoffe speichern chemische Energie.", "teil": "B"}, {"typ": "mehr", "frage": "<b>Gib</b> alle Energieformen <b>an</b>, die zur <b>mechanischen Energie</b> gehören.", "opt": ["potenzielle Energie (Lageenergie)", "kinetische Energie (Bewegungsenergie)", "Spannenergie", "thermische Energie (Wärmeenergie)", "chemische Energie", "Strahlungsenergie (Lichtenergie)"], "ok": [0, 1, 2], "tipp": "Mechanische Energie hat etwas mit Lage, Bewegung oder Verformung eines Körpers zu tun.", "teil": "B"}, {"typ": "zuordnen", "frage": "<b>Ordne</b> zu: mechanische oder nicht mechanische Energieform?", "paare": [["Lageenergie", "mechanisch"], ["Wärmeenergie", "nicht mechanisch"], ["Bewegungsenergie", "mechanisch"], ["chemische Energie", "nicht mechanisch"], ["Spannenergie", "mechanisch"], ["Lichtenergie", "nicht mechanisch"], ["elektrische Energie", "nicht mechanisch"]], "ziele": ["mechanisch", "nicht mechanisch"], "tipp": "Zur mechanischen Energie gehören genau drei Energieformen.", "teil": "B"}, {"typ": "mehr", "frage": "Ein Flugzeug fliegt hoch über den Wolken. <b>Gib</b> alle Energieformen <b>an</b>, die es hat.", "opt": ["potenzielle Energie (Lageenergie)", "kinetische Energie (Bewegungsenergie)", "chemische Energie (im Treibstoff)", "Spannenergie"], "ok": [0, 1, 2], "tipp": "Das Flugzeug ist hoch oben, es ist schnell, und im Tank ist Kerosin.", "teil": "B"}, {"typ": "zuordnen", "frage": "Ein Kind schaukelt. <b>Gib</b> für jeden Ort <b>an</b>, welche Energieform am größten ist.", "paare": [["ganz oben am Umkehrpunkt", "Lageenergie"], ["ganz unten, wo die Schaukel am schnellsten ist", "Bewegungsenergie"]], "ziele": ["Lageenergie", "Bewegungsenergie"], "tipp": "Am Umkehrpunkt steht die Schaukel kurz still.", "teil": "B"}, {"typ": "mc", "frage": "Mia sagt: „Ein Stein, der auf dem Boden liegt, hat gar keine Energie.“ <b>Beurteile</b> die Aussage.", "opt": ["Falsch: Er hat z. B. thermische Energie (Wärmeenergie).", "Richtig: Ein Stein, der still auf dem Boden liegt, hat keine Energie.", "Richtig: Nur Lebewesen und Maschinen können Energie besitzen.", "Falsch: Der ruhende Stein hat sehr viel Bewegungsenergie."], "ok": 0, "tipp": "Auch ein ruhender Körper ist nicht „eiskalt“.", "teil": "B"}, {"typ": "luecke", "frage": "<b>Ergänze</b> den Merksatz zu den Energieträgern.", "text": "Energieträger sind {0} oder {1}, in denen Energie {2} ist.", "luecken": [[["Stoffe", "Geräte", "Kräfte"], 0], [["Körper", "Geräte", "Kräfte"], 0], [["gespeichert", "vernichtet", "erzeugt"], 0]], "frei": [0, 1], "tipp": "Kohle ist ein Stoff, eine gespannte Feder ist ein Körper.", "teil": "C"}, {"typ": "mc", "frage": "<b>Gib</b> das Beispiel <b>an</b>, das <b>kein</b> Energieträger ist.", "opt": ["ein Wasserkocher", "heißes Wasser in der Kanne", "Benzin im Tank", "ein Brikett"], "ok": 0, "tipp": "Ein Gerät wandelt Energie nur um – es ist ein Energiewandler.", "teil": "C"}, {"typ": "zuordnen", "frage": "<b>Ordne</b> die Energieträger <b>zu</b>: fossil oder regenerativ?", "paare": [["Braunkohle", "fossil"], ["Wind", "regenerativ"], ["Erdgas", "fossil"], ["Sonne", "regenerativ"], ["Erdöl", "fossil"], ["Holz", "regenerativ"], ["Steinkohle", "fossil"], ["fließendes Wasser", "regenerativ"]], "ziele": ["fossil", "regenerativ"], "tipp": "Fossil = vor Millionen Jahren entstanden, ausgegraben. Regenerativ = erneuert sich immer wieder.", "teil": "C"}, {"typ": "bildwahl", "frage": "<b>Gib</b> alle <b>regenerativen</b> Energieträger <b>an</b>.", "karten": [{"icon": "kohle", "titel": "Braunkohle", "hg": "#eef5fb"}, {"icon": "wasser", "titel": "fließendes Wasser", "hg": "#dcecf8"}, {"icon": "erdgas", "titel": "Erdgas", "hg": "#eef5fb"}, {"icon": "holz", "titel": "Holz", "hg": "#eef5fb"}, {"icon": "erdoel", "titel": "Erdöl", "hg": "#eef5fb"}, {"icon": "wind", "titel": "Wind", "hg": "#dcecf8"}, {"icon": "steinkohle", "titel": "Steinkohle", "hg": "#eef5fb"}, {"icon": "sonne", "titel": "Sonne", "hg": "#dcecf8"}], "ok": [1, 3, 5, 7], "tipp": "Regenerative Energieträger wachsen nach oder sind immer wieder neu da.", "teil": "C"}, {"typ": "luecke", "frage": "<b>Erkläre</b> die beiden Wörter. <b>Ergänze</b>.", "text": "Fossile Energieträger sind vor vielen {0} Jahren aus abgestorbenen Pflanzen und Tieren entstanden. Ihre Vorräte sind {1}.<br>Regenerative Energieträger {2} sich ständig.", "luecken": [[["Millionen", "Hundert", "Tausend"], 0], [["begrenzt", "unendlich", "wachsend"], 0], [["erneuern", "verbrauchen", "vernichten"], 0]], "tipp": "<i>fossil</i> = „ausgegraben“, <i>regenerativ</i> = „sich erneuernd“.", "teil": "C"}, {"typ": "mehr", "frage": "<b>Gib</b> alle Nachteile <b>fossiler</b> Energieträger <b>an</b>.", "opt": ["Beim Verbrennen entsteht Kohlenstoffdioxid, das den Klimawandel verstärkt.", "Die Vorräte gehen irgendwann zu Ende.", "Für Braunkohle-Tagebaue werden Landschaften und Dörfer abgebaggert.", "Sie liefern nur Energie, wenn die Sonne scheint oder der Wind weht."], "ok": [0, 1, 2], "tipp": "Eine Antwort beschreibt einen Nachteil von Wind und Sonne.", "teil": "C"}, {"typ": "mehr", "frage": "<b>Gib</b> alle Nachteile <b>regenerativer</b> Energieträger wie Wind und Sonne <b>an</b>.", "opt": ["Nachts und bei Windstille liefern Solarzellen und Windräder keine Energie.", "Windräder verändern das Landschaftsbild.", "Die Vorräte an Wind und Sonne sind bald aufgebraucht.", "Beim Betrieb entsteht viel Kohlenstoffdioxid."], "ok": [0, 1], "tipp": "Wind und Sonne erneuern sich immer wieder und verbrennen nicht.", "teil": "C"}, {"typ": "zuordnen", "vorspann": "<div class=\"lesetext\"><p><b>Lies den Text.</b></p>\n<p>Opa Werner ist 1955 in Leipzig aufgewachsen. „Im Winter haben wir jeden Morgen <b>Briketts</b> aus <b>Braunkohle</b> in den Kachelofen gelegt“, erzählt er. „Die Kohle kam aus den großen Tagebauen südlich der Stadt.\nDas Auto fuhr mit <b>Benzin</b> aus <b>Erdöl</b>, gekocht wurde mit <b>Erdgas</b>.“</p>\n<p>Heute wohnt seine Enkelin Mia in einem neuen Haus. Auf dem Dach liefern <b>Solarzellen</b> mit dem Licht der <b>Sonne</b> elektrische Energie. Am Stadtrand drehen sich Windräder im <b>Wind</b>, und im Garten liegt <b>Holz</b> für den Kamin.\nAus dem alten Tagebau ist ein Badesee geworden.</p></div>", "frage": "<b>Ordne</b> die Energieträger aus dem Text <b>zu</b>.", "paare": [["Braunkohle (Briketts)", "fossil"], ["Erdöl (Benzin)", "fossil"], ["Erdgas", "fossil"], ["Sonne", "regenerativ"], ["Wind", "regenerativ"], ["Holz", "regenerativ"]], "ziele": ["fossil", "regenerativ"], "tipp": "Opa Werner nutzte vor allem Energieträger aus der Erde.", "teil": "C"}, {"typ": "mc", "vorspann": "<div class=\"lesetext\"><p><b>Lies den Text.</b></p>\n<p>Opa Werner ist 1955 in Leipzig aufgewachsen. „Im Winter haben wir jeden Morgen <b>Briketts</b> aus <b>Braunkohle</b> in den Kachelofen gelegt“, erzählt er. „Die Kohle kam aus den großen Tagebauen südlich der Stadt.\nDas Auto fuhr mit <b>Benzin</b> aus <b>Erdöl</b>, gekocht wurde mit <b>Erdgas</b>.“</p>\n<p>Heute wohnt seine Enkelin Mia in einem neuen Haus. Auf dem Dach liefern <b>Solarzellen</b> mit dem Licht der <b>Sonne</b> elektrische Energie. Am Stadtrand drehen sich Windräder im <b>Wind</b>, und im Garten liegt <b>Holz</b> für den Kamin.\nAus dem alten Tagebau ist ein Badesee geworden.</p></div>", "frage": "<b>Vergleiche</b> Opa Werners Zeit mit heute. <b>Gib</b> die passende Aussage <b>an</b>.", "opt": ["Früher vor allem fossile, heute immer mehr regenerative Energieträger.", "Früher vor allem regenerative, heute fast nur noch fossile Energieträger.", "Früher und heute werden genau dieselben Energieträger im gleichen Umfang genutzt.", "Heute braucht man keine Energieträger mehr, weil alles elektrisch ist."], "ok": 0, "tipp": "Schau nach, woher Mias Familie die Energie bekommt.", "teil": "C"}, {"typ": "luecke", "vorspann": "<div class=\"lesetext\"><p><b>Lies den Text.</b></p>\n<p>Opa Werner ist 1955 in Leipzig aufgewachsen. „Im Winter haben wir jeden Morgen <b>Briketts</b> aus <b>Braunkohle</b> in den Kachelofen gelegt“, erzählt er. „Die Kohle kam aus den großen Tagebauen südlich der Stadt.\nDas Auto fuhr mit <b>Benzin</b> aus <b>Erdöl</b>, gekocht wurde mit <b>Erdgas</b>.“</p>\n<p>Heute wohnt seine Enkelin Mia in einem neuen Haus. Auf dem Dach liefern <b>Solarzellen</b> mit dem Licht der <b>Sonne</b> elektrische Energie. Am Stadtrand drehen sich Windräder im <b>Wind</b>, und im Garten liegt <b>Holz</b> für den Kamin.\nAus dem alten Tagebau ist ein Badesee geworden.</p></div>", "frage": "Opa Werner legt ein Brikett in den Kachelofen. <b>Ergänze</b> die Energieumwandlung.", "text": "{0} → {1}", "luecken": [[["chemische Energie", "thermische Energie (Wärmeenergie)", "elektrische Energie"], 0], [["thermische Energie (Wärmeenergie)", "chemische Energie", "Spannenergie"], 0]], "tipp": "Im Brikett steckt Energie wie in einem Brennstoff. Der Ofen wird warm.", "teil": "C"}, {"typ": "zahl", "vorspann": "<div class=\"diagkopf\">Anteil der erneuerbaren Energieträger an der Stromerzeugung in Deutschland</div><svg class=\"diag\" viewBox=\"0 0 580 310\" role=\"img\" aria-label=\"Säulendiagramm Anteil erneuerbarer Energieträger\"><line x1=\"62\" y1=\"246.3\" x2=\"544\" y2=\"246.3\" stroke=\"#d3dade\" stroke-width=\"0.8\"/><line x1=\"62\" y1=\"230.6\" x2=\"544\" y2=\"230.6\" stroke=\"#9aa7af\" stroke-width=\"1.2\"/><line x1=\"62\" y1=\"214.9\" x2=\"544\" y2=\"214.9\" stroke=\"#d3dade\" stroke-width=\"0.8\"/><line x1=\"62\" y1=\"199.1\" x2=\"544\" y2=\"199.1\" stroke=\"#9aa7af\" stroke-width=\"1.2\"/><line x1=\"62\" y1=\"183.4\" x2=\"544\" y2=\"183.4\" stroke=\"#d3dade\" stroke-width=\"0.8\"/><line x1=\"62\" y1=\"167.7\" x2=\"544\" y2=\"167.7\" stroke=\"#9aa7af\" stroke-width=\"1.2\"/><line x1=\"62\" y1=\"152.0\" x2=\"544\" y2=\"152.0\" stroke=\"#d3dade\" stroke-width=\"0.8\"/><line x1=\"62\" y1=\"136.3\" x2=\"544\" y2=\"136.3\" stroke=\"#9aa7af\" stroke-width=\"1.2\"/><line x1=\"62\" y1=\"120.6\" x2=\"544\" y2=\"120.6\" stroke=\"#d3dade\" stroke-width=\"0.8\"/><line x1=\"62\" y1=\"104.9\" x2=\"544\" y2=\"104.9\" stroke=\"#9aa7af\" stroke-width=\"1.2\"/><line x1=\"62\" y1=\"89.1\" x2=\"544\" y2=\"89.1\" stroke=\"#d3dade\" stroke-width=\"0.8\"/><line x1=\"62\" y1=\"73.4\" x2=\"544\" y2=\"73.4\" stroke=\"#9aa7af\" stroke-width=\"1.2\"/><line x1=\"62\" y1=\"57.7\" x2=\"544\" y2=\"57.7\" stroke=\"#d3dade\" stroke-width=\"0.8\"/><line x1=\"62\" y1=\"42.0\" x2=\"544\" y2=\"42.0\" stroke=\"#9aa7af\" stroke-width=\"1.2\"/><rect x=\"80\" y=\"246.3\" width=\"46\" height=\"15.7\" fill=\"#7fae8c\" stroke=\"#2f6d44\" stroke-width=\"1.2\"/><text x=\"103.0\" y=\"282\" text-anchor=\"middle\" font-size=\"14\" fill=\"#2b3a45\">2000</text><rect x=\"158\" y=\"230.6\" width=\"46\" height=\"31.4\" fill=\"#7fae8c\" stroke=\"#2f6d44\" stroke-width=\"1.2\"/><text x=\"181.0\" y=\"282\" text-anchor=\"middle\" font-size=\"14\" fill=\"#2b3a45\">2005</text><rect x=\"236\" y=\"214.9\" width=\"46\" height=\"47.1\" fill=\"#7fae8c\" stroke=\"#2f6d44\" stroke-width=\"1.2\"/><text x=\"259.0\" y=\"282\" text-anchor=\"middle\" font-size=\"14\" fill=\"#2b3a45\">2010</text><rect x=\"314\" y=\"167.7\" width=\"46\" height=\"94.3\" fill=\"#7fae8c\" stroke=\"#2f6d44\" stroke-width=\"1.2\"/><text x=\"337.0\" y=\"282\" text-anchor=\"middle\" font-size=\"14\" fill=\"#2b3a45\">2015</text><rect x=\"392\" y=\"120.6\" width=\"46\" height=\"141.4\" fill=\"#7fae8c\" stroke=\"#2f6d44\" stroke-width=\"1.2\"/><text x=\"415.0\" y=\"282\" text-anchor=\"middle\" font-size=\"14\" fill=\"#2b3a45\">2020</text><rect x=\"470\" y=\"73.4\" width=\"46\" height=\"188.6\" fill=\"#7fae8c\" stroke=\"#2f6d44\" stroke-width=\"1.2\"/><text x=\"493.0\" y=\"282\" text-anchor=\"middle\" font-size=\"14\" fill=\"#2b3a45\">2025</text><line x1=\"57\" y1=\"262.0\" x2=\"62\" y2=\"262.0\" stroke=\"#2b3a45\" stroke-width=\"1.5\"/><text x=\"53\" y=\"267.0\" text-anchor=\"end\" font-size=\"14\" fill=\"#2b3a45\">0</text><line x1=\"57\" y1=\"230.6\" x2=\"62\" y2=\"230.6\" stroke=\"#2b3a45\" stroke-width=\"1.5\"/><text x=\"53\" y=\"235.6\" text-anchor=\"end\" font-size=\"14\" fill=\"#2b3a45\">10</text><line x1=\"57\" y1=\"199.1\" x2=\"62\" y2=\"199.1\" stroke=\"#2b3a45\" stroke-width=\"1.5\"/><text x=\"53\" y=\"204.1\" text-anchor=\"end\" font-size=\"14\" fill=\"#2b3a45\">20</text><line x1=\"57\" y1=\"167.7\" x2=\"62\" y2=\"167.7\" stroke=\"#2b3a45\" stroke-width=\"1.5\"/><text x=\"53\" y=\"172.7\" text-anchor=\"end\" font-size=\"14\" fill=\"#2b3a45\">30</text><line x1=\"57\" y1=\"136.3\" x2=\"62\" y2=\"136.3\" stroke=\"#2b3a45\" stroke-width=\"1.5\"/><text x=\"53\" y=\"141.3\" text-anchor=\"end\" font-size=\"14\" fill=\"#2b3a45\">40</text><line x1=\"57\" y1=\"104.9\" x2=\"62\" y2=\"104.9\" stroke=\"#2b3a45\" stroke-width=\"1.5\"/><text x=\"53\" y=\"109.9\" text-anchor=\"end\" font-size=\"14\" fill=\"#2b3a45\">50</text><line x1=\"57\" y1=\"73.4\" x2=\"62\" y2=\"73.4\" stroke=\"#2b3a45\" stroke-width=\"1.5\"/><text x=\"53\" y=\"78.4\" text-anchor=\"end\" font-size=\"14\" fill=\"#2b3a45\">60</text><line x1=\"62\" y1=\"262\" x2=\"62\" y2=\"18\" stroke=\"#2b3a45\" stroke-width=\"2\"/><polygon points=\"62,8 56,22 68,22\" fill=\"#2b3a45\"/><line x1=\"62\" y1=\"262\" x2=\"560\" y2=\"262\" stroke=\"#2b3a45\" stroke-width=\"2\"/><polygon points=\"570,262 556,256 556,268\" fill=\"#2b3a45\"/><text x=\"72\" y=\"16\" font-size=\"14\" font-weight=\"bold\" fill=\"#2b3a45\">Anteil in %</text><text x=\"570\" y=\"284\" text-anchor=\"end\" font-size=\"14\" font-weight=\"bold\" fill=\"#2b3a45\">Jahr</text><text x=\"548\" y=\"306\" text-anchor=\"end\" font-size=\"11\" font-style=\"italic\" fill=\"#6b7780\">Quelle: BDEW/UBA, Werte gerundet</text></svg>", "frage": "<b>Gib</b> den Anteil der erneuerbaren Energieträger im Jahr <b>2015</b> <b>an</b>.", "wert": 30, "einheit": "%", "ohneEinheit": true, "tipp": "Fahre mit dem Finger von der Oberkante der Säule waagerecht nach links. Jede Hilfslinie bedeutet 5 %.", "teil": "C"}, {"typ": "zahl", "vorspann": "<div class=\"diagkopf\">Anteil der erneuerbaren Energieträger an der Stromerzeugung in Deutschland</div><svg class=\"diag\" viewBox=\"0 0 580 310\" role=\"img\" aria-label=\"Säulendiagramm Anteil erneuerbarer Energieträger\"><line x1=\"62\" y1=\"246.3\" x2=\"544\" y2=\"246.3\" stroke=\"#d3dade\" stroke-width=\"0.8\"/><line x1=\"62\" y1=\"230.6\" x2=\"544\" y2=\"230.6\" stroke=\"#9aa7af\" stroke-width=\"1.2\"/><line x1=\"62\" y1=\"214.9\" x2=\"544\" y2=\"214.9\" stroke=\"#d3dade\" stroke-width=\"0.8\"/><line x1=\"62\" y1=\"199.1\" x2=\"544\" y2=\"199.1\" stroke=\"#9aa7af\" stroke-width=\"1.2\"/><line x1=\"62\" y1=\"183.4\" x2=\"544\" y2=\"183.4\" stroke=\"#d3dade\" stroke-width=\"0.8\"/><line x1=\"62\" y1=\"167.7\" x2=\"544\" y2=\"167.7\" stroke=\"#9aa7af\" stroke-width=\"1.2\"/><line x1=\"62\" y1=\"152.0\" x2=\"544\" y2=\"152.0\" stroke=\"#d3dade\" stroke-width=\"0.8\"/><line x1=\"62\" y1=\"136.3\" x2=\"544\" y2=\"136.3\" stroke=\"#9aa7af\" stroke-width=\"1.2\"/><line x1=\"62\" y1=\"120.6\" x2=\"544\" y2=\"120.6\" stroke=\"#d3dade\" stroke-width=\"0.8\"/><line x1=\"62\" y1=\"104.9\" x2=\"544\" y2=\"104.9\" stroke=\"#9aa7af\" stroke-width=\"1.2\"/><line x1=\"62\" y1=\"89.1\" x2=\"544\" y2=\"89.1\" stroke=\"#d3dade\" stroke-width=\"0.8\"/><line x1=\"62\" y1=\"73.4\" x2=\"544\" y2=\"73.4\" stroke=\"#9aa7af\" stroke-width=\"1.2\"/><line x1=\"62\" y1=\"57.7\" x2=\"544\" y2=\"57.7\" stroke=\"#d3dade\" stroke-width=\"0.8\"/><line x1=\"62\" y1=\"42.0\" x2=\"544\" y2=\"42.0\" stroke=\"#9aa7af\" stroke-width=\"1.2\"/><rect x=\"80\" y=\"246.3\" width=\"46\" height=\"15.7\" fill=\"#7fae8c\" stroke=\"#2f6d44\" stroke-width=\"1.2\"/><text x=\"103.0\" y=\"282\" text-anchor=\"middle\" font-size=\"14\" fill=\"#2b3a45\">2000</text><rect x=\"158\" y=\"230.6\" width=\"46\" height=\"31.4\" fill=\"#7fae8c\" stroke=\"#2f6d44\" stroke-width=\"1.2\"/><text x=\"181.0\" y=\"282\" text-anchor=\"middle\" font-size=\"14\" fill=\"#2b3a45\">2005</text><rect x=\"236\" y=\"214.9\" width=\"46\" height=\"47.1\" fill=\"#7fae8c\" stroke=\"#2f6d44\" stroke-width=\"1.2\"/><text x=\"259.0\" y=\"282\" text-anchor=\"middle\" font-size=\"14\" fill=\"#2b3a45\">2010</text><rect x=\"314\" y=\"167.7\" width=\"46\" height=\"94.3\" fill=\"#7fae8c\" stroke=\"#2f6d44\" stroke-width=\"1.2\"/><text x=\"337.0\" y=\"282\" text-anchor=\"middle\" font-size=\"14\" fill=\"#2b3a45\">2015</text><rect x=\"392\" y=\"120.6\" width=\"46\" height=\"141.4\" fill=\"#7fae8c\" stroke=\"#2f6d44\" stroke-width=\"1.2\"/><text x=\"415.0\" y=\"282\" text-anchor=\"middle\" font-size=\"14\" fill=\"#2b3a45\">2020</text><rect x=\"470\" y=\"73.4\" width=\"46\" height=\"188.6\" fill=\"#7fae8c\" stroke=\"#2f6d44\" stroke-width=\"1.2\"/><text x=\"493.0\" y=\"282\" text-anchor=\"middle\" font-size=\"14\" fill=\"#2b3a45\">2025</text><line x1=\"57\" y1=\"262.0\" x2=\"62\" y2=\"262.0\" stroke=\"#2b3a45\" stroke-width=\"1.5\"/><text x=\"53\" y=\"267.0\" text-anchor=\"end\" font-size=\"14\" fill=\"#2b3a45\">0</text><line x1=\"57\" y1=\"230.6\" x2=\"62\" y2=\"230.6\" stroke=\"#2b3a45\" stroke-width=\"1.5\"/><text x=\"53\" y=\"235.6\" text-anchor=\"end\" font-size=\"14\" fill=\"#2b3a45\">10</text><line x1=\"57\" y1=\"199.1\" x2=\"62\" y2=\"199.1\" stroke=\"#2b3a45\" stroke-width=\"1.5\"/><text x=\"53\" y=\"204.1\" text-anchor=\"end\" font-size=\"14\" fill=\"#2b3a45\">20</text><line x1=\"57\" y1=\"167.7\" x2=\"62\" y2=\"167.7\" stroke=\"#2b3a45\" stroke-width=\"1.5\"/><text x=\"53\" y=\"172.7\" text-anchor=\"end\" font-size=\"14\" fill=\"#2b3a45\">30</text><line x1=\"57\" y1=\"136.3\" x2=\"62\" y2=\"136.3\" stroke=\"#2b3a45\" stroke-width=\"1.5\"/><text x=\"53\" y=\"141.3\" text-anchor=\"end\" font-size=\"14\" fill=\"#2b3a45\">40</text><line x1=\"57\" y1=\"104.9\" x2=\"62\" y2=\"104.9\" stroke=\"#2b3a45\" stroke-width=\"1.5\"/><text x=\"53\" y=\"109.9\" text-anchor=\"end\" font-size=\"14\" fill=\"#2b3a45\">50</text><line x1=\"57\" y1=\"73.4\" x2=\"62\" y2=\"73.4\" stroke=\"#2b3a45\" stroke-width=\"1.5\"/><text x=\"53\" y=\"78.4\" text-anchor=\"end\" font-size=\"14\" fill=\"#2b3a45\">60</text><line x1=\"62\" y1=\"262\" x2=\"62\" y2=\"18\" stroke=\"#2b3a45\" stroke-width=\"2\"/><polygon points=\"62,8 56,22 68,22\" fill=\"#2b3a45\"/><line x1=\"62\" y1=\"262\" x2=\"560\" y2=\"262\" stroke=\"#2b3a45\" stroke-width=\"2\"/><polygon points=\"570,262 556,256 556,268\" fill=\"#2b3a45\"/><text x=\"72\" y=\"16\" font-size=\"14\" font-weight=\"bold\" fill=\"#2b3a45\">Anteil in %</text><text x=\"570\" y=\"284\" text-anchor=\"end\" font-size=\"14\" font-weight=\"bold\" fill=\"#2b3a45\">Jahr</text><text x=\"548\" y=\"306\" text-anchor=\"end\" font-size=\"11\" font-style=\"italic\" fill=\"#6b7780\">Quelle: BDEW/UBA, Werte gerundet</text></svg>", "frage": "<b>Gib</b> den Anteil der erneuerbaren Energieträger im Jahr <b>2005</b> <b>an</b>.", "wert": 10, "einheit": "%", "ohneEinheit": true, "tipp": "Jede Hilfslinie bedeutet 5 %. Beschriftet ist nur jede zweite.", "teil": "C"}, {"typ": "luecke", "vorspann": "<div class=\"diagkopf\">Anteil der erneuerbaren Energieträger an der Stromerzeugung in Deutschland</div><svg class=\"diag\" viewBox=\"0 0 580 310\" role=\"img\" aria-label=\"Säulendiagramm Anteil erneuerbarer Energieträger\"><line x1=\"62\" y1=\"246.3\" x2=\"544\" y2=\"246.3\" stroke=\"#d3dade\" stroke-width=\"0.8\"/><line x1=\"62\" y1=\"230.6\" x2=\"544\" y2=\"230.6\" stroke=\"#9aa7af\" stroke-width=\"1.2\"/><line x1=\"62\" y1=\"214.9\" x2=\"544\" y2=\"214.9\" stroke=\"#d3dade\" stroke-width=\"0.8\"/><line x1=\"62\" y1=\"199.1\" x2=\"544\" y2=\"199.1\" stroke=\"#9aa7af\" stroke-width=\"1.2\"/><line x1=\"62\" y1=\"183.4\" x2=\"544\" y2=\"183.4\" stroke=\"#d3dade\" stroke-width=\"0.8\"/><line x1=\"62\" y1=\"167.7\" x2=\"544\" y2=\"167.7\" stroke=\"#9aa7af\" stroke-width=\"1.2\"/><line x1=\"62\" y1=\"152.0\" x2=\"544\" y2=\"152.0\" stroke=\"#d3dade\" stroke-width=\"0.8\"/><line x1=\"62\" y1=\"136.3\" x2=\"544\" y2=\"136.3\" stroke=\"#9aa7af\" stroke-width=\"1.2\"/><line x1=\"62\" y1=\"120.6\" x2=\"544\" y2=\"120.6\" stroke=\"#d3dade\" stroke-width=\"0.8\"/><line x1=\"62\" y1=\"104.9\" x2=\"544\" y2=\"104.9\" stroke=\"#9aa7af\" stroke-width=\"1.2\"/><line x1=\"62\" y1=\"89.1\" x2=\"544\" y2=\"89.1\" stroke=\"#d3dade\" stroke-width=\"0.8\"/><line x1=\"62\" y1=\"73.4\" x2=\"544\" y2=\"73.4\" stroke=\"#9aa7af\" stroke-width=\"1.2\"/><line x1=\"62\" y1=\"57.7\" x2=\"544\" y2=\"57.7\" stroke=\"#d3dade\" stroke-width=\"0.8\"/><line x1=\"62\" y1=\"42.0\" x2=\"544\" y2=\"42.0\" stroke=\"#9aa7af\" stroke-width=\"1.2\"/><rect x=\"80\" y=\"246.3\" width=\"46\" height=\"15.7\" fill=\"#7fae8c\" stroke=\"#2f6d44\" stroke-width=\"1.2\"/><text x=\"103.0\" y=\"282\" text-anchor=\"middle\" font-size=\"14\" fill=\"#2b3a45\">2000</text><rect x=\"158\" y=\"230.6\" width=\"46\" height=\"31.4\" fill=\"#7fae8c\" stroke=\"#2f6d44\" stroke-width=\"1.2\"/><text x=\"181.0\" y=\"282\" text-anchor=\"middle\" font-size=\"14\" fill=\"#2b3a45\">2005</text><rect x=\"236\" y=\"214.9\" width=\"46\" height=\"47.1\" fill=\"#7fae8c\" stroke=\"#2f6d44\" stroke-width=\"1.2\"/><text x=\"259.0\" y=\"282\" text-anchor=\"middle\" font-size=\"14\" fill=\"#2b3a45\">2010</text><rect x=\"314\" y=\"167.7\" width=\"46\" height=\"94.3\" fill=\"#7fae8c\" stroke=\"#2f6d44\" stroke-width=\"1.2\"/><text x=\"337.0\" y=\"282\" text-anchor=\"middle\" font-size=\"14\" fill=\"#2b3a45\">2015</text><rect x=\"392\" y=\"120.6\" width=\"46\" height=\"141.4\" fill=\"#7fae8c\" stroke=\"#2f6d44\" stroke-width=\"1.2\"/><text x=\"415.0\" y=\"282\" text-anchor=\"middle\" font-size=\"14\" fill=\"#2b3a45\">2020</text><rect x=\"470\" y=\"73.4\" width=\"46\" height=\"188.6\" fill=\"#7fae8c\" stroke=\"#2f6d44\" stroke-width=\"1.2\"/><text x=\"493.0\" y=\"282\" text-anchor=\"middle\" font-size=\"14\" fill=\"#2b3a45\">2025</text><line x1=\"57\" y1=\"262.0\" x2=\"62\" y2=\"262.0\" stroke=\"#2b3a45\" stroke-width=\"1.5\"/><text x=\"53\" y=\"267.0\" text-anchor=\"end\" font-size=\"14\" fill=\"#2b3a45\">0</text><line x1=\"57\" y1=\"230.6\" x2=\"62\" y2=\"230.6\" stroke=\"#2b3a45\" stroke-width=\"1.5\"/><text x=\"53\" y=\"235.6\" text-anchor=\"end\" font-size=\"14\" fill=\"#2b3a45\">10</text><line x1=\"57\" y1=\"199.1\" x2=\"62\" y2=\"199.1\" stroke=\"#2b3a45\" stroke-width=\"1.5\"/><text x=\"53\" y=\"204.1\" text-anchor=\"end\" font-size=\"14\" fill=\"#2b3a45\">20</text><line x1=\"57\" y1=\"167.7\" x2=\"62\" y2=\"167.7\" stroke=\"#2b3a45\" stroke-width=\"1.5\"/><text x=\"53\" y=\"172.7\" text-anchor=\"end\" font-size=\"14\" fill=\"#2b3a45\">30</text><line x1=\"57\" y1=\"136.3\" x2=\"62\" y2=\"136.3\" stroke=\"#2b3a45\" stroke-width=\"1.5\"/><text x=\"53\" y=\"141.3\" text-anchor=\"end\" font-size=\"14\" fill=\"#2b3a45\">40</text><line x1=\"57\" y1=\"104.9\" x2=\"62\" y2=\"104.9\" stroke=\"#2b3a45\" stroke-width=\"1.5\"/><text x=\"53\" y=\"109.9\" text-anchor=\"end\" font-size=\"14\" fill=\"#2b3a45\">50</text><line x1=\"57\" y1=\"73.4\" x2=\"62\" y2=\"73.4\" stroke=\"#2b3a45\" stroke-width=\"1.5\"/><text x=\"53\" y=\"78.4\" text-anchor=\"end\" font-size=\"14\" fill=\"#2b3a45\">60</text><line x1=\"62\" y1=\"262\" x2=\"62\" y2=\"18\" stroke=\"#2b3a45\" stroke-width=\"2\"/><polygon points=\"62,8 56,22 68,22\" fill=\"#2b3a45\"/><line x1=\"62\" y1=\"262\" x2=\"560\" y2=\"262\" stroke=\"#2b3a45\" stroke-width=\"2\"/><polygon points=\"570,262 556,256 556,268\" fill=\"#2b3a45\"/><text x=\"72\" y=\"16\" font-size=\"14\" font-weight=\"bold\" fill=\"#2b3a45\">Anteil in %</text><text x=\"570\" y=\"284\" text-anchor=\"end\" font-size=\"14\" font-weight=\"bold\" fill=\"#2b3a45\">Jahr</text><text x=\"548\" y=\"306\" text-anchor=\"end\" font-size=\"11\" font-style=\"italic\" fill=\"#6b7780\">Quelle: BDEW/UBA, Werte gerundet</text></svg>", "frage": "<b>Beschreibe</b>, wie sich der Anteil von 2000 bis 2025 verändert hat.", "text": "Der Anteil der erneuerbaren Energieträger ist von 2000 bis 2025 stark {0}. Im Jahr 2000 waren es nur etwa {1}, 2025 schon etwa {2} der elektrischen Energie.", "luecken": [[["gestiegen", "gesunken", "gleich geblieben"], 0], [["5 %", "10 %", "50 %"], 0], [["60 %", "45 %", "30 %"], 0]], "tipp": "Vergleiche die erste und die letzte Säule.", "teil": "C"}, {"typ": "luecke", "frage": "<b>Ergänze</b> den Merksatz.", "text": "Bei der Energieumwandlung ändert sich die {0}. Geräte, die Energie umwandeln, heißen {1}.", "luecken": [[["Energieform", "Menge der Energie", "Einheit"], 0], [["Energiewandler", "Energieträger", "Energiespeicher"], 0]], "tipp": "Beispiel Lampe: Aus elektrischer Energie wird Licht.", "teil": "D"}, {"typ": "kette", "frage": "<b>Gib</b> die Energieumwandlung <b>an</b>: Welche Energieform wird zugeführt, welche wird genutzt?", "zeilen": [{"name": "Wasserkocher", "teile": ["elektrische Energie", "thermische Energie (Wärmeenergie)"]}, {"name": "Windrad", "icon": "wind", "hg": "#dcecf8", "teile": ["kinetische Energie (Bewegungsenergie)", "elektrische Energie"]}, {"name": "Solarzelle", "icon": "sonne", "hg": "#dcecf8", "teile": ["Strahlungsenergie (Lichtenergie)", "elektrische Energie"]}], "formen": ["potenzielle Energie (Lageenergie)", "kinetische Energie (Bewegungsenergie)", "Spannenergie", "thermische Energie (Wärmeenergie)", "chemische Energie", "elektrische Energie", "Strahlungsenergie (Lichtenergie)"], "tipp": "Vorne steht, was in das Gerät hineingeht. Hinten steht, was wir nutzen wollen.", "teil": "D"}, {"typ": "kette", "frage": "<b>Gib</b> die Energieumwandlung <b>an</b>.", "zeilen": [{"name": "Ventilator", "teile": ["elektrische Energie", "kinetische Energie (Bewegungsenergie)"]}, {"name": "LED-Lampe", "teile": ["elektrische Energie", "Strahlungsenergie (Lichtenergie)"]}, {"name": "Fahrraddynamo", "teile": ["kinetische Energie (Bewegungsenergie)", "elektrische Energie"]}], "formen": ["potenzielle Energie (Lageenergie)", "kinetische Energie (Bewegungsenergie)", "Spannenergie", "thermische Energie (Wärmeenergie)", "chemische Energie", "elektrische Energie", "Strahlungsenergie (Lichtenergie)"], "tipp": "Ein Dynamo dreht sich mit dem Rad und bringt die Lampe zum Leuchten.", "teil": "D"}, {"typ": "kette", "frage": "Manchmal entstehen <b>zwei</b> genutzte Energieformen. <b>Gib</b> die Energieumwandlung <b>an</b>.", "zeilen": [{"name": "brennende Kerze", "icon": "kerze", "hg": "#3a3f47", "teile": ["chemische Energie", ["Strahlungsenergie (Lichtenergie)", "thermische Energie (Wärmeenergie)"]]}, {"name": "Föhn", "teile": ["elektrische Energie", ["thermische Energie (Wärmeenergie)", "kinetische Energie (Bewegungsenergie)"]]}], "formen": ["potenzielle Energie (Lageenergie)", "kinetische Energie (Bewegungsenergie)", "Spannenergie", "thermische Energie (Wärmeenergie)", "chemische Energie", "elektrische Energie", "Strahlungsenergie (Lichtenergie)"], "tipp": "Eine Kerze leuchtet und wird warm. Ein Föhn bläst warme Luft.", "teil": "D"}, {"typ": "zuordnen", "frage": "<b>Nenne</b> zu jeder Energieumwandlung einen passenden <b>Energiewandler</b>.", "paare": [["elektrische Energie → Lichtenergie", "Leuchtstoffröhre"], ["chemische Energie → Bewegungsenergie", "Automotor"], ["Lichtenergie → elektrische Energie", "Solarzelle"], ["elektrische Energie → Wärmeenergie", "Herdplatte"], ["Bewegungsenergie → elektrische Energie", "Windrad"]], "ziele": ["Leuchtstoffröhre", "Automotor", "Solarzelle", "Herdplatte", "Windrad"], "tipp": "Lies jeweils zuerst, was <b>herauskommt</b>.", "teil": "D"}, {"typ": "reihe", "frage": "Ein Pfeil wird mit einem Bogen abgeschossen und fliegt nach oben. <b>Ordne</b> die Energieformen zu einer Energieumwandlungskette.", "bilder": [{"icon": "bogen", "titel": "gespannter Bogen", "hg": "#eef5fb"}], "stufen": ["Spannenergie", "kinetische Energie (Bewegungsenergie)", "potenzielle Energie (Lageenergie)"], "formen": ["potenzielle Energie (Lageenergie)", "kinetische Energie (Bewegungsenergie)", "Spannenergie", "thermische Energie (Wärmeenergie)"], "tipp": "Zuerst ist der Bogen gespannt. Dann fliegt der Pfeil los. Ganz oben ist er hoch.", "teil": "D"}, {"typ": "reihe", "frage": "Ein Kind springt von oben auf ein Trampolin, bis zum tiefsten Punkt. <b>Ordne</b> die Energieformen.", "stufen": ["potenzielle Energie (Lageenergie)", "kinetische Energie (Bewegungsenergie)", "Spannenergie"], "formen": ["potenzielle Energie (Lageenergie)", "kinetische Energie (Bewegungsenergie)", "Spannenergie", "chemische Energie"], "tipp": "Oben ist das Kind hoch. Beim Fallen wird es schneller. Unten ist das Trampolin gespannt.", "teil": "D"}, {"typ": "luecke", "frage": "Ein Wagen fährt auf einer Achterbahn vom höchsten Punkt nach unten. <b>Beschreibe</b> die Energieumwandlung.", "text": "Beim Herunterfahren wird {0} in {1} umgewandelt. Am tiefsten Punkt ist die {2} am größten.", "luecken": [[["Lageenergie", "Bewegungsenergie", "Wärmeenergie"], 0], [["Bewegungsenergie", "Lageenergie", "chemische Energie"], 0], [["Bewegungsenergie", "Lageenergie", "Spannenergie"], 0]], "tipp": "Der Wagen verliert an Höhe und wird dabei schneller.", "teil": "D"}, {"typ": "mc", "frage": "Ein Radfahrer bremst stark. Danach sind die Bremsscheiben heiß. <b>Gib</b> die Energieumwandlung <b>an</b>.", "opt": ["Bewegungsenergie → Wärmeenergie", "Wärmeenergie → Bewegungsenergie", "Lageenergie → chemische Energie", "Bewegungsenergie → Lichtenergie"], "ok": 0, "tipp": "Vorher fährt das Rad schnell, nachher sind die Bremsen warm.", "teil": "D"}, {"typ": "mc", "frage": "Du reibst im Winter deine kalten Hände aneinander. <b>Gib</b> die Energieumwandlung <b>an</b>.", "opt": ["Bewegungsenergie → Wärmeenergie", "Wärmeenergie → Bewegungsenergie", "chemische Energie → Lichtenergie", "Spannenergie → Lageenergie"], "ok": 0, "tipp": "Was machst du mit den Händen – und was spürst du danach?", "teil": "D"}, {"typ": "reihe", "frage": "Beim Fahrradfahren in der Nacht leuchtet die Lampe mit einem Dynamo. <b>Ordne</b> die Energieformen von deinem Frühstück bis zum Licht.", "stufen": ["chemische Energie", "kinetische Energie (Bewegungsenergie)", "elektrische Energie", "Strahlungsenergie (Lichtenergie)"], "formen": ["chemische Energie", "kinetische Energie (Bewegungsenergie)", "elektrische Energie", "Strahlungsenergie (Lichtenergie)", "potenzielle Energie (Lageenergie)"], "tipp": "Dein Frühstück gibt dir Kraft zum Treten. Das Rad dreht den Dynamo. Der Dynamo bringt die Lampe zum Leuchten.", "teil": "D"}, {"typ": "kette", "frage": "<b>Gib</b> die Energieumwandlung <b>an</b>.", "zeilen": [{"name": "Ein Mädchen wirft einen Ball.", "teile": ["chemische Energie", "kinetische Energie (Bewegungsenergie)"]}, {"name": "Ein Junge rennt los.", "teile": ["chemische Energie", "kinetische Energie (Bewegungsenergie)"]}, {"name": "Ein Ball fällt vom Tisch auf den Boden.", "teile": ["potenzielle Energie (Lageenergie)", "kinetische Energie (Bewegungsenergie)"]}], "formen": ["potenzielle Energie (Lageenergie)", "kinetische Energie (Bewegungsenergie)", "Spannenergie", "thermische Energie (Wärmeenergie)", "chemische Energie", "elektrische Energie", "Strahlungsenergie (Lichtenergie)"], "tipp": "Im Körper ist chemische Energie aus der Nahrung gespeichert.", "teil": "D"}, {"typ": "luecke", "frage": "<b>Ergänze</b> den Merksatz.", "text": "Bei der Energieübertragung wird Energie von einem {0} auf einen anderen Körper übertragen. Die {1} bleibt dabei gleich.", "luecken": [[["Körper", "Gerät", "Stoff"], 0], [["Energieform", "Temperatur", "Geschwindigkeit"], 0]], "tipp": "Bei der Energieumwandlung ändert sich die Energieform. Bei der Übertragung nicht.", "teil": "E"}, {"typ": "mc", "frage": "Eine rollende Kugel stößt eine ruhende Kugel an. Die zweite Kugel rollt los. <b>Gib an</b>, was mit der Energie passiert.", "bilder": [{"icon": "kugeln", "titel": "Kugeln stoßen zusammen", "hg": "#eef5fb"}], "opt": ["Bewegungsenergie wird auf die zweite Kugel übertragen.", "Bewegungsenergie wird in Lageenergie der zweiten Kugel umgewandelt.", "Die zweite Kugel erzeugt beim Stoß neue Energie.", "Wärmeenergie wird in Bewegungsenergie umgewandelt."], "ok": 0, "tipp": "Vorher bewegt sich die erste Kugel, nachher die zweite.", "teil": "E"}, {"typ": "mc", "frage": "Eine Bowlingkugel trifft die Kegel. Die Kegel fliegen durcheinander. <b>Gib an</b>, was mit der Energie passiert.", "bilder": [{"icon": "kegel", "titel": "Kugel trifft Kegel", "hg": "#eef5fb"}], "opt": ["Bewegungsenergie wird auf die Kegel übertragen.", "Die Lageenergie der Kegel wird in Bewegungsenergie umgewandelt.", "Die Energie der Kugel wird beim Aufprall vernichtet.", "Chemische Energie wird in Bewegungsenergie umgewandelt."], "ok": 0, "tipp": "Wer bewegt sich vorher, wer nachher?", "teil": "E"}, {"typ": "luecke", "frage": "Ein Topf mit Wasser steht auf der heißen Herdplatte. <b>Ergänze</b>.", "bilder": [{"icon": "herdtopf", "titel": "Topf auf der Herdplatte", "hg": "#fbf3e6"}], "text": "{0} wird von der Herdplatte auf den Topf und das Wasser {1}.", "luecken": [[["Wärmeenergie", "Bewegungsenergie", "Lichtenergie"], 0], [["übertragen", "umgewandelt", "erzeugt"], 0]], "tipp": "Herdplatte und Wasser haben am Ende dieselbe Energieform.", "teil": "E"}, {"typ": "bildwahl", "frage": "<b>Gib</b> alle Bilder <b>an</b>, bei denen Energie von einem Körper auf einen anderen <b>übertragen</b> wird.", "karten": [{"icon": "fussball", "titel": "Fuß schießt Ball", "hg": "#eef5fb"}, {"icon": "kerze", "titel": "Kerze brennt", "hg": "#3a3f47"}, {"icon": "herdtopf", "titel": "Herdplatte erwärmt Topf", "hg": "#fbf3e6"}, {"icon": "lampe", "titel": "Taschenlampe leuchtet", "hg": "#2b3a45"}, {"icon": "kegel", "titel": "Kugel trifft Kegel", "hg": "#eef5fb"}, {"icon": "wind", "titel": "Windrad dreht sich", "hg": "#dcecf8"}], "ok": [0, 2, 4], "tipp": "Bei einer Übertragung bleibt die Energieform gleich.", "teil": "E"}, {"typ": "zuordnen", "frage": "<b>Ordne</b> zu: Wird Energie umgewandelt oder übertragen?", "paare": [["Eine Wärmflasche wärmt den Bauch.", "übertragen"], ["Eine Glühlampe leuchtet.", "umgewandelt"], ["Ein Billardstock stößt eine Kugel an.", "übertragen"], ["Ein Handy-Akku wird geladen.", "umgewandelt"], ["Heißer Tee wärmt die Tasse.", "übertragen"], ["Ein Windrad liefert elektrische Energie.", "umgewandelt"]], "ziele": ["umgewandelt", "übertragen"], "tipp": "Frag dich jedes Mal: Ist die Energieform vorher und nachher dieselbe?", "teil": "E"}, {"typ": "luecke", "frage": "Beim Fußball schießt ein Fuß den ruhenden Ball. <b>Ergänze</b>.", "bilder": [{"icon": "fussball", "titel": "Fuß schießt Ball", "hg": "#eef5fb"}], "text": "Der Fuß hat {0}. Beim Schuss wird sie auf den {1} übertragen. Danach fliegt der Ball mit {2}.", "luecken": [[["Bewegungsenergie", "Lageenergie", "Wärmeenergie"], 0], [["Ball", "Rasen", "Torwart"], 0], [["Bewegungsenergie", "Spannenergie", "Lichtenergie"], 0]], "tipp": "Vorher bewegt sich der Fuß, nachher der Ball.", "teil": "E"}, {"typ": "mc", "frage": "Ben sagt: „Wenn ich mit einem Ball eine Dose umschieße, wird Energie umgewandelt.“ <b>Beurteile</b> die Aussage.", "opt": ["Nein: Die Bewegungsenergie wird vom Ball auf die Dose übertragen.", "Ja: Die Bewegungsenergie des Balls wird in Lageenergie der Dose umgewandelt.", "Ja: Bewegungsenergie wird in elektrische Energie umgewandelt.", "Nein: Dabei geht gar keine Energie vom Ball auf die Dose über."], "ok": 0, "tipp": "Ball und Dose bewegen sich – die Energieform bleibt gleich.", "teil": "E"}, {"typ": "mc", "frage": "In einem Text steht: „Der Akku hat noch 20 kJ.“ <b>Gib an</b>, was damit gemeint ist.", "opt": ["Das Handy kann damit noch etwas bewirken.", "Der Akku hat eine Masse von 20 Kilogramm.", "Die Temperatur des Akkus beträgt 20 Grad Celsius.", "Der Akku wurde schon 20-mal vollständig aufgeladen."], "ok": 0, "tipp": "kJ ist die Einheit der Energie.", "teil": "F"}, {"typ": "zahl", "frage": "Ein Glas Apfelsaft liefert 0,4 MJ. <b>Gib</b> die Energie in Kilojoule <b>an</b>.", "wert": 400, "einheit": "kJ", "einheiten": ["J", "kJ", "MJ"], "tipp": "Von MJ zu kJ gehst du zur <b>kleineren Einheit</b>.<svg class=\"kommahilfe\" style=\"max-width:230px\" viewBox=\"0 0 260 124\" role=\"img\" aria-label=\"MJ zu kJ: · 1 000\"><g font-family=\"sans-serif\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#2b3a45\"><rect x=\"20\" y=\"42\" width=\"70\" height=\"38\" rx=\"8\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"2\"/><text x=\"55\" y=\"68\">kJ</text><rect x=\"170\" y=\"42\" width=\"70\" height=\"38\" rx=\"8\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"2\"/><text x=\"205\" y=\"68\">MJ</text></g><path d=\"M200 84 Q130 126 66 88\" fill=\"none\" stroke=\"#2f6fb0\" stroke-width=\"2.5\"/><polygon points=\"61,82 75,87 66,96\" fill=\"#2f6fb0\"/><text x=\"130\" y=\"117\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#2f6fb0\">· 1 000</text></svg>Beim <b>Multiplizieren mit 1 000</b> verschiebst du das <b>Komma um 3 Stellen nach rechts</b>. Fehlende Stellen füllst du mit <b>Nullen</b> auf.<svg class=\"kommahilfe\" style=\"max-width:214px\" viewBox=\"0 0 186 116\" role=\"img\" aria-label=\"Komma um 3 Stellen verschieben\"><rect x=\"20\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"1.5\" /><text x=\"35.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#2b3a45\">0</text><rect x=\"54\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#eef3f6\" stroke=\"#405564\" stroke-width=\"1.5\" /><text x=\"69.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#2b3a45\">4</text><rect x=\"88\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#f3f5f7\" stroke=\"#b9c4cc\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"/><text x=\"103.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#8a98a3\">0</text><rect x=\"122\" y=\"14\" width=\"30\" height=\"40\" rx=\"6\" fill=\"#f3f5f7\" stroke=\"#b9c4cc\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"/><text x=\"137.0\" y=\"43\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#8a98a3\">0</text><text x=\"52\" y=\"66\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"30\" font-weight=\"bold\" fill=\"#b9c4cc\">,</text><text x=\"154\" y=\"66\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"30\" font-weight=\"bold\" fill=\"#C00000\">,</text><path d=\"M52 74 Q69.0 98 83 76\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2\"/><path d=\"M86 74 Q103.0 98 117 76\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2\"/><path d=\"M120 74 Q137.0 98 151 76\" fill=\"none\" stroke=\"#C00000\" stroke-width=\"2\"/><polygon points=\"154,70 151,82 143,74\" fill=\"#C00000\"/><text x=\"93.0\" y=\"112\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#C00000\">3 Stellen nach rechts</text></svg><b>0,4 MJ = 400 kJ</b>", "teil": "F"}, {"typ": "bildzuord", "frage": "<b>Gib</b> zu jedem Bild <b>an</b>, ob die Energieform vor allem <b>mechanisch</b> oder <b>nicht mechanisch</b> ist.", "karten": [{"icon": "gummi", "titel": "gespanntes Gummi", "hg": "#fbf3e6", "ok": "mechanisch"}, {"icon": "tee", "titel": "heißer Tee", "hg": "#fbf3e6", "ok": "nicht mechanisch"}, {"icon": "auto", "titel": "fahrendes Auto", "hg": "#eef5fb", "ok": "mechanisch"}, {"icon": "holz", "titel": "Brennholz", "hg": "#eef5fb", "ok": "nicht mechanisch"}, {"icon": "skispringer", "titel": "Skispringer oben", "hg": "#dcecf8", "ok": "mechanisch"}, {"icon": "sonne", "titel": "Sonnenlicht", "hg": "#dcecf8", "ok": "nicht mechanisch"}], "ziele": ["mechanisch", "nicht mechanisch"], "tipp": "Mechanisch: Lageenergie, Bewegungsenergie, Spannenergie.", "teil": "F"}, {"typ": "mehr", "frage": "<b>Gib</b> alle richtigen Aussagen <b>an</b>.", "opt": ["Ein Wasserkocher ist ein Energiewandler.", "Erdgas ist ein fossiler Energieträger.", "Bei der Energieübertragung ändert sich die Energieform.", "Holz ist ein fossiler Energieträger.", "Die Einheit der Energie ist 1 Joule."], "ok": [0, 1, 4], "tipp": "Zwei Aussagen sind falsch. Prüfe besonders Übertragung und Holz.", "teil": "F"}, {"typ": "kette", "frage": "<b>Gib</b> die Energieumwandlung <b>an</b>.", "zeilen": [{"name": "Taschenlampe", "icon": "lampe", "hg": "#2b3a45", "teile": ["chemische Energie", "elektrische Energie", "Strahlungsenergie (Lichtenergie)"]}, {"name": "Lagerfeuer", "teile": ["chemische Energie", ["thermische Energie (Wärmeenergie)", "Strahlungsenergie (Lichtenergie)"]]}], "formen": ["potenzielle Energie (Lageenergie)", "kinetische Energie (Bewegungsenergie)", "Spannenergie", "thermische Energie (Wärmeenergie)", "chemische Energie", "elektrische Energie", "Strahlungsenergie (Lichtenergie)"], "tipp": "In der Taschenlampe steckt eine Batterie. Aus ihr kommt zuerst elektrische Energie, dann Licht.", "teil": "F"}, {"typ": "zuordnen", "frage": "<b>Ordne</b> zu: Energieträger oder Energiewandler?", "paare": [["Benzin", "Energieträger"], ["Automotor", "Energiewandler"], ["Brikett", "Energieträger"], ["Solarzelle", "Energiewandler"], ["heißes Wasser", "Energieträger"], ["Föhn", "Energiewandler"]], "ziele": ["Energieträger", "Energiewandler"], "tipp": "Ein Energieträger speichert Energie. Ein Energiewandler ist ein Gerät, das Energie umwandelt.", "teil": "F"}, {"typ": "mc", "frage": "Eine Skispringerin fährt die Schanze hinunter. <b>Gib an</b>, was mit der Energie passiert.", "bilder": [{"icon": "skispringer", "titel": "Skispringerin auf der Schanze", "hg": "#dcecf8"}], "opt": ["Lageenergie wird in Bewegungsenergie umgewandelt.", "Bewegungsenergie wird in Lageenergie umgewandelt.", "Lageenergie wird auf den Schnee übertragen.", "Chemische Energie wird in Lichtenergie umgewandelt."], "ok": 0, "tipp": "Sie verliert an Höhe und wird schneller.", "teil": "F"}, {"typ": "luecke", "frage": "<b>Ergänze</b> den Lückentext.", "text": "Energie kann von einer Energieform in eine andere {0} werden. Sie kann auch von einem Körper auf einen anderen {1} werden. Kohle, Erdöl und Erdgas sind {2} Energieträger.", "luecken": [[["umgewandelt", "übertragen", "vernichtet"], 0], [["übertragen", "umgewandelt", "erzeugt"], 0], [["fossile", "regenerative", "elektrische"], 0]], "tipp": "Umwandeln: neue Energieform. Übertragen: neuer Körper.", "teil": "F"}];
+(() => {
+  const tf = document.createElement('div'); tf.className = 'psl-tasten'; tf.hidden = true;
+  const tasten = [['7'], ['8'], ['9'], ['⌫', 'loesch'], ['4'], ['5'], ['6'], ['−', 'vz'], ['1'], ['2'], ['3'], ['+', 'vz'], ['0', 'null'], [','], ['✓', 'ok']];
+  tf.innerHTML = '<div class="raster">' + tasten.map(([k, c]) => `<button type="button" data-k="${k}"${c ? ` class="${c}"` : ''}>${k}</button>`).join('') + '</div>';
+  let ziel = null;
+  // Aufgabe über die Tastatur schieben: möglichst die ganze Aufgabe zeigen, mindestens aber das Eingabefeld
+  function sichtbar(i) {
+    if (tf.hidden || ziel !== i) return;
+    const unten = tf.getBoundingClientRect().top - 12;
+    const nav = document.getElementById('nav'); const oben = (nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0) + 8;
+    const r = i.getBoundingClientRect(), box = i.closest('.aufgabe, .mfeld, .mtabelle, .mcheck') || i, a = box.getBoundingClientRect();
+    let d = a.bottom - unten;                       // ganze Aufgabe über die Tastatur
+    if (a.top - d < oben) d = r.bottom + 70 - unten; // zu hoch: Eingabefeld mit etwas Luft darüber
+    if (r.top - d < oben) d = r.top - oben;         // Feld nie oben aus dem Bild
+    if (Math.abs(d) > 2) window.scrollBy({ top: d, behavior: 'smooth' });
+  }
+  function oeffnen(i) { if (ziel) ziel.classList.remove('aktiv'); ziel = i; i.classList.add('aktiv'); tf.hidden = false; document.body.classList.add('tasten-offen');
+    document.body.style.setProperty('--tastenh', (tf.offsetHeight + 24) + 'px');
+    requestAnimationFrame(() => sichtbar(i)); setTimeout(() => sichtbar(i), 350); }
+  function schliessen() { tf.hidden = true; document.body.classList.remove('tasten-offen'); if (ziel) ziel.classList.remove('aktiv'); ziel = null; }
+  const istFeld = x => x && x.classList && x.classList.contains('zahlfeld') && !x.disabled && !x.readOnly;
+  let druckZiel = null;
+  document.addEventListener('pointerdown', e => { druckZiel = e.target; }, true);
+  document.addEventListener('mousedown', e => { if (!druckZiel) druckZiel = e.target; }, true);
+  document.addEventListener('focusin', e => { if (istFeld(e.target)) oeffnen(e.target); });
+  document.addEventListener('click', e => {
+    const t = druckZiel || e.target; druckZiel = null;
+    if (t.closest && t.closest('.psl-tasten')) return;
+    if (istFeld(t)) { if (tf.hidden || ziel !== t) oeffnen(t); return; }
+    if (istFeld(e.target)) { if (tf.hidden || ziel !== e.target) oeffnen(e.target); return; }
+    if (!tf.hidden) schliessen();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !tf.hidden) schliessen(); });
+  // Tabellen im Merkbereich: Schritt für Schritt ausfüllen und prüfen (statische Tabelle bleibt ohne JS stehen)
+  const merkTabellen = () => { if (typeof NEU_TYPEN === 'undefined') return; document.querySelectorAll('.mtabelle[data-cfg]:not([data-an])').forEach(w => {
+    try { const a = JSON.parse(w.dataset.cfg); w.dataset.an = ''; w.innerHTML = NEU_TYPEN.tabelle.html(a, 'm'); NEU_TYPEN.tabelle.init(a, w); } catch (e) {} }); };
+  setTimeout(merkTabellen, 0); document.addEventListener('DOMContentLoaded', merkTabellen);
+  // Übungsaufgaben im Merkbereich: Ergebnis eingeben und direkt prüfen
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest && e.target.closest('.mfeld')) { e.preventDefault(); e.target.closest('.mfeld').querySelector('.mpruef').click(); } });
+  // Lückensätze im Merkbereich prüfen
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('.mcheck .mpruef'); if (!b) return;
+    const g = b.closest('.mcheck'), sel = [...g.querySelectorAll('select.mwahl')], m = g.querySelector('.mrk');
+    if (sel.some(x => !x.value)) { m.textContent = 'Wähle zuerst in jeder Lücke etwas aus.'; m.className = 'mrk'; return; }
+    let ok = true;
+    if (g.hasAttribute('data-frei')) { const frei = sel.map(x => x.dataset.l);
+      sel.forEach(x => { const k = frei.indexOf(x.value); const r = k >= 0; if (r) frei.splice(k, 1); x.classList.toggle('falsch', !r); ok = ok && r; }); }
+    else sel.forEach(x => { const r = x.value === x.dataset.l; x.classList.toggle('falsch', !r); ok = ok && r; });
+    g.classList.toggle('ok', ok);
+    m.textContent = ok ? '✓ richtig – jetzt in den Hefter übernehmen' : '✗ noch nicht richtig'; m.className = 'mrk ' + (ok ? 'richtig-t' : 'falsch-t');
+  });
+  document.addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('mwahl')) { e.target.classList.remove('falsch'); const g = e.target.closest('.mcheck'); g.classList.remove('ok'); g.querySelector('.mrk').textContent = ''; } });
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('.mfeld .mpruef'); if (!b) return;
+    const f = b.closest('.mfeld'), i = f.querySelector('input'), m = f.querySelector('.mrk');
+    const v = parseFloat(i.value.replace(/\s/g, '').replace(/^−/, '-').replace(',', '.')), l = +i.dataset.l;
+    if (i.value.trim() === '' || isNaN(v)) { m.textContent = 'Gib zuerst eine Zahl ein.'; m.className = 'mrk'; return; }
+    const ok = Math.abs(v - l) <= Math.max(1e-9, Math.abs(l) * 1e-6);
+    f.classList.toggle('ok', ok); f.classList.toggle('falsch', !ok);
+    m.textContent = ok ? '✓ richtig – jetzt in den Hefter übernehmen' : '✗ noch nicht richtig'; m.className = 'mrk ' + (ok ? 'richtig-t' : 'falsch-t');
+  });
+  document.addEventListener('change', e => { if (!tf.hidden && e.target.matches && e.target.matches('select')) schliessen(); });
+  tf.addEventListener('pointerdown', e => e.preventDefault());
+  tf.addEventListener('mousedown', e => e.preventDefault());
+  tf.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || !ziel) return; const k = b.dataset.k; let v = ziel.value;
+    if (k === '✓' && ziel.closest('.mfeld')) { ziel.closest('.mfeld').querySelector('.mpruef').click(); schliessen(); return; }
+    if (k === '✓') { const fl = [...ziel.closest('.aufgabe, body').querySelectorAll('input.zahlfeld')], nx = fl[fl.indexOf(ziel) + 1]; if (nx && !nx.disabled) { nx.focus(); oeffnen(nx); } else schliessen(); return; }
+    if (k === '⌫') v = v.slice(0, -1);
+    else if (k === '−' || k === '+') { v = v.replace(/^[-+−]/, ''); if (k === '−') v = '-' + v; }
+    else if (k === ',') { if (!/[,.]/.test(v)) v += (v === '' || v === '-') ? '0,' : ','; }
+    else v += k;
+    ziel.value = v; ziel.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  if (document.body) document.body.appendChild(tf); else document.addEventListener('DOMContentLoaded', () => document.body.appendChild(tf));
+})();
+
+const A = AUFGABEN, KEY = 'psl_uebung_energie7_v1';
+let Z = { s: {}, i: 0 };   // s[i] = { f: Fehlversuche, h: Hilfe genutzt, l: Lösung gezeigt, g: gelöst }
+try { const x = JSON.parse(localStorage.getItem(KEY) || 'null'); if (x && x.s) Z = x; } catch (e) {}
+const sichern = () => { try { localStorage.setItem(KEY, JSON.stringify(Z)); } catch (e) {} };
+const $ = s => document.querySelector(s);
+const mischen = l => { const m = [...l]; for (let k = m.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [m[k], m[j]] = [m[j], m[k]]; } return m; };
+const st = i => Z.s[i] || (Z.s[i] = { f: 0, h: false, l: false, g: false });
+const farbe = i => { const z = Z.s[i]; if (!z || !z.g) return ''; return z.l ? 'rot' : (z.h || z.f) ? 'gelb' : 'gruen'; };
+const teilVon = i => TEILE.find(t => t[0] === A[i].teil);
+const nrImTeil = i => A.slice(0, i + 1).filter(a => a.teil === A[i].teil).length;
+const ersteOffeneImTeil = t => { const k = A.findIndex((a, i) => a.teil === t && !(Z.s[i] && Z.s[i].g)); return k; };
+const ersteOffene = () => A.findIndex((a, i) => !(Z.s[i] && Z.s[i].g));
+
+function icon(cv) {
+  const c = cv.getContext('2d'), s = +(cv.dataset.skala || 0.62);
+  c.fillStyle = cv.dataset.hg || '#eef5fb'; c.fillRect(0, 0, cv.width, cv.height);
+  c.save(); c.translate(cv.width / 2, cv.height / 2 + 3); c.scale(s, s); try { ICONS[cv.dataset.icon](c, 0.6); } catch (e) {} c.restore();
+}
+const cvHtml = (b, w = 260, h = 170, s = 0.85) => `<canvas data-icon="${b.icon}" data-hg="${b.hg || '#eef5fb'}" data-skala="${s}" width="${w}" height="${h}"></canvas>`;
+const sel = (opts, id) => `<select class="w" data-id="${id}"><option value="">…</option>${mischen(opts).map(o => `<option value="${o.replace(/"/g, '&quot;')}">${o.replace(/<[^>]+>/g, x => x)}</option>`).join('')}</select>`;
+const ohneTags = s => s.replace(/<sub>(.*?)<\/sub>/g, '_$1').replace(/<[^>]+>/g, '');
+
+// ---------- Aufgabentypen: html, pruefen (true/false/'Text'), fuellen (Lösung zeigen), text (Lösung als Text)
+const T = {
+  mc: {
+    html: a => mischen(a.opt.map((o, j) => j)).map(j => `<label class="opt"><input type="radio" name="r" value="${j}"><span>${a.opt[j]}</span></label>`).join(''),
+    pruefen: (a, d) => { const w = d.querySelector('input:checked'); if (!w) return 'Wähle zuerst eine Antwort aus.'; const r = +w.value === a.ok; if (!r) w.closest('label').classList.add('falsch'); return r; },
+    fuellen: (a, d) => { d.querySelector(`input[value="${a.ok}"]`).checked = true; },
+    text: a => a.opt[a.ok]
+  },
+  mehr: {
+    html: a => mischen(a.opt.map((o, j) => j)).map(j => `<label class="opt"><input type="checkbox" value="${j}"><span>${a.opt[j]}</span></label>`).join('') + '<p class="typhinweis" style="font-size:.88rem;color:#5d6b75;margin:.2em 0">Es können mehrere Antworten richtig sein.</p>',
+    pruefen: (a, d) => { const w = [...d.querySelectorAll('input:checked')].map(x => +x.value); if (!w.length) return 'Kreuze zuerst mindestens eine Antwort an.';
+      d.querySelectorAll('input:checked').forEach(x => { if (!a.ok.includes(+x.value)) x.closest('label').classList.add('falsch'); });
+      return w.length === a.ok.length && w.every(v => a.ok.includes(v)); },
+    fuellen: (a, d) => d.querySelectorAll('input').forEach(x => x.checked = a.ok.includes(+x.value)),
+    text: a => a.ok.map(j => a.opt[j]).join(' · ')
+  },
+  luecke: {
+    gruppe: (a, k) => a.frei === true ? a.luecken.map((l, j) => j) : Array.isArray(a.frei) && a.frei.includes(k) ? a.frei : [k],
+    html: a => '<div class="lzeile">' + a.text.replace(/\{(\d+)\}/g, (m, k) => { const g = T.luecke.gruppe(a, +k); const opts = [...new Set(g.flatMap(j => a.luecken[j][0]))]; return sel(opts, k); }) + '</div>',
+    pruefen: (a, d) => { const s = [...d.querySelectorAll('select.w')]; if (s.some(x => !x.value)) return 'Wähle zuerst in jeder Lücke etwas aus.';
+      let ok = true; const frei = {};
+      s.forEach(x => { const k = +x.dataset.id, g = T.luecke.gruppe(a, k), key = g.join(',');
+        if (!frei[key]) frei[key] = g.map(j => a.luecken[j][0][a.luecken[j][1]]);
+        const p = frei[key].indexOf(x.value), r = p >= 0; if (r) frei[key].splice(p, 1); x.classList.toggle('falsch', !r); ok = ok && r; });
+      return ok; },
+    fuellen: (a, d) => d.querySelectorAll('select.w').forEach(x => { const l = a.luecken[+x.dataset.id]; x.value = l[0][l[1]]; x.classList.remove('falsch'); }),
+    text: a => a.text.replace(/\{(\d+)\}/g, (m, k) => '<b><u>' + a.luecken[+k][0][a.luecken[+k][1]] + '</u></b>')
+  },
+  zuordnen: {
+    html: a => mischen(a.paare.map((p, j) => j)).map(j => `<div class="zrow"><span>${a.paare[j][0]}</span>${sel(a.ziele, j)}</div>`).join(''),
+    pruefen: (a, d) => { const s = [...d.querySelectorAll('select.w')]; if (s.some(x => !x.value)) return 'Ordne zuerst alles zu.';
+      let ok = true; s.forEach(x => { const r = x.value === a.paare[+x.dataset.id][1]; x.classList.toggle('falsch', !r); ok = ok && r; }); return ok; },
+    fuellen: (a, d) => d.querySelectorAll('select.w').forEach(x => { x.value = a.paare[+x.dataset.id][1]; x.classList.remove('falsch'); }),
+    text: a => a.paare.map(p => p[0] + ' → <b>' + p[1] + '</b>').join('<br>')
+  },
+  bildwahl: {
+    html: a => '<div class="bildwahl">' + mischen(a.karten.map((k, j) => j)).map(j => `<button type="button" class="bwkarte" data-j="${j}" aria-pressed="false"><span class="bwhaken">✓</span>${cvHtml(a.karten[j], 220, 140, 0.62)}<span class="bwtitel">${a.karten[j].titel}</span></button>`).join('') + '</div><p style="font-size:.88rem;color:#5d6b75;margin:.2em 0">Tippe alle passenden Bilder an. Es können mehrere richtig sein.</p>',
+    init: (a, d) => d.querySelectorAll('.bwkarte').forEach(b => b.addEventListener('click', () => { if (d.classList.contains('richtig') || d.classList.contains('zu')) return;
+      const an = !b.classList.contains('an'); b.classList.toggle('an', an); b.setAttribute('aria-pressed', an); d.querySelectorAll('.bwkarte').forEach(x => x.classList.remove('falsch')); })),
+    pruefen: (a, d) => { const w = [...d.querySelectorAll('.bwkarte.an')].map(b => +b.dataset.j); if (!w.length) return 'Tippe zuerst mindestens ein Bild an.';
+      d.querySelectorAll('.bwkarte.an').forEach(b => { if (!a.ok.includes(+b.dataset.j)) b.classList.add('falsch'); });
+      return w.length === a.ok.length && w.every(v => a.ok.includes(v)); },
+    fuellen: (a, d) => d.querySelectorAll('.bwkarte').forEach(b => { const an = a.ok.includes(+b.dataset.j); b.classList.toggle('an', an); b.classList.remove('falsch'); }),
+    text: a => a.ok.map(j => a.karten[j].titel).join(', ')
+  },
+  bildzuord: {
+    html: a => '<div class="bildzuord">' + mischen(a.karten.map((k, j) => j)).map(j => `<div class="bzk">${cvHtml(a.karten[j], 220, 140, 0.62)}<div class="bwtitel">${a.karten[j].titel}</div>${sel(a.ziele, j)}</div>`).join('') + '</div>',
+    pruefen: (a, d) => { const s = [...d.querySelectorAll('select.w')]; if (s.some(x => !x.value)) return 'Wähle zuerst bei jedem Bild etwas aus.';
+      let ok = true; s.forEach(x => { const r = x.value === a.karten[+x.dataset.id].ok; x.classList.toggle('falsch', !r); ok = ok && r; }); return ok; },
+    fuellen: (a, d) => d.querySelectorAll('select.w').forEach(x => { x.value = a.karten[+x.dataset.id].ok; x.classList.remove('falsch'); }),
+    text: a => a.karten.map(k => k.titel + ' → <b>' + k.ok + '</b>').join('<br>')
+  },
+  kette: {
+    html: a => a.zeilen.map((z, r) => `<div class="kzeile">${z.icon ? cvHtml(z, 180, 120, 0.5) : ''}<div><div class="kname">${z.name}</div><div class="kteile">` +
+      z.teile.map((t, s) => Array.isArray(t) ? t.map((x, u) => sel(a.formen, r + '_' + s + '_' + u)).join('<span>und</span>') : sel(a.formen, r + '_' + s)).join('<span class="pf">→</span>') + '</div></div></div>').join(''),
+    pruefen: (a, d) => { const s = [...d.querySelectorAll('select.w')]; if (s.some(x => !x.value)) return 'Wähle zuerst in jedem Feld eine Energieform aus.';
+      let ok = true;
+      a.zeilen.forEach((z, r) => z.teile.forEach((t, si) => { const fs = s.filter(x => x.dataset.id.startsWith(r + '_' + si + '_') || x.dataset.id === r + '_' + si);
+        const rest = Array.isArray(t) ? [...t] : [t];
+        fs.forEach(x => { const p = rest.indexOf(x.value), g = p >= 0; if (g) rest.splice(p, 1); x.classList.toggle('falsch', !g); ok = ok && g; }); }));
+      return ok; },
+    fuellen: (a, d) => d.querySelectorAll('select.w').forEach(x => { const [r, s, u] = x.dataset.id.split('_').map(Number); const t = a.zeilen[r].teile[s]; x.value = Array.isArray(t) ? t[u] : t; x.classList.remove('falsch'); }),
+    text: a => a.zeilen.map(z => z.name + ': <b>' + z.teile.map(t => Array.isArray(t) ? t.join(' und ') : t).join(' → ') + '</b>').join('<br>')
+  },
+  reihe: {
+    html: a => '<div class="kzeile"><div class="kteile">' + a.stufen.map((t, s) => sel(a.formen, s)).join('<span class="pf">→</span>') + '</div></div>',
+    pruefen: (a, d) => { const s = [...d.querySelectorAll('select.w')]; if (s.some(x => !x.value)) return 'Wähle zuerst in jedem Feld eine Energieform aus.';
+      let ok = true; s.forEach(x => { const r = x.value === a.stufen[+x.dataset.id]; x.classList.toggle('falsch', !r); ok = ok && r; }); return ok; },
+    fuellen: (a, d) => d.querySelectorAll('select.w').forEach(x => { x.value = a.stufen[+x.dataset.id]; x.classList.remove('falsch'); }),
+    text: a => '<b>' + a.stufen.join(' → ') + '</b>'
+  },
+  zahl: {
+    html: a => `<div class="zahlzeile"><input type="text" inputmode="none" class="zahlfeld" autocomplete="off" aria-label="Zahlenwert">` +
+      (a.ohneEinheit ? `<b>${a.einheit}</b>` : sel(a.einheiten, 'e')) + '</div>',
+    pruefen: (a, d) => { const f = d.querySelector('.zahlfeld'), e = d.querySelector('select.w');
+      const v = parseFloat(f.value.replace(/\s/g, '').replace(/^[−-]/, '-').replace(',', '.'));
+      if (f.value.trim() === '' || isNaN(v)) return 'Gib zuerst eine Zahl ein.';
+      if (e && !e.value) return 'Wähle noch die Einheit aus.';
+      const rz = Math.abs(v - a.wert) <= Math.max(1e-9, Math.abs(a.wert) * 1e-6), re = !e || e.value === a.einheit;
+      f.classList.toggle('falsch', !rz); if (e) e.classList.toggle('falsch', !re); return rz && re; },
+    fuellen: (a, d) => { d.querySelector('.zahlfeld').value = String(a.wert).replace('.', ','); const e = d.querySelector('select.w'); if (e) e.value = a.einheit; d.querySelector('.zahlfeld').classList.remove('falsch'); },
+    text: a => '<b>' + String(a.wert).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ' + a.einheit + '</b>'
+  }
+};
+
+// ---------- Anzeige
+function punkteLeiste(i) {
+  const p = $('#punkte'); p.innerHTML = '';
+  A.forEach((a, k) => { const b = document.createElement('button'); const f = farbe(k);
+    b.className = (f || '') + (k === i ? ' hier' : '') + (k > 0 && A[k - 1].teil !== a.teil ? ' trenn' : '');
+    b.title = teilVon(k)[1] + ' – Aufgabe ' + nrImTeil(k);
+    b.disabled = !(Z.s[k] && Z.s[k].g) && k !== ersteOffeneImTeil(a.teil);
+    b.addEventListener('click', () => zeige(k)); p.appendChild(b); });
+}
+function zeige(i) {
+  Z.i = i; sichern(); $('#start').hidden = true; $('#ende').hidden = true; $('#arbeit').hidden = false; $('#leiste').hidden = false;
+  const a = A[i], t = teilVon(i), z = st(i), n = A.filter(x => x.teil === a.teil).length;
+  $('#teilname').textContent = (t[1] !== '★' ? t[1] + ' ' : '★ ') + t[2];
+  $('#zaehl').textContent = 'Aufgabe ' + nrImTeil(i) + ' von ' + n;
+  punkteLeiste(i);
+  const alt = $('#aufgabe'), d = alt.cloneNode(false); alt.replaceWith(d); d.className = 'aufgabe'; d.classList.toggle('richtig', z.g);
+  const bilder = a.bilder ? '<div class="bildreihe">' + a.bilder.map(b => `<figure>${cvHtml(b)}<figcaption>${b.titel}</figcaption></figure>`).join('') + '</div>' : '';
+  d.innerHTML = (a.vorspann || '') + bilder + `<div class="frage"><span class="nr">${nrImTeil(i)}</span>${a.frage}</div>` + T[a.typ].html(a) +
+    `<div class="prueflinie"><button class="btn" id="pruef">Prüfen</button><span class="rueck" id="rueck"></span></div>` +
+    `<div class="tipp" id="tipp"><span class="tk">💡 Tipp: </span>${a.tipp || ''}</div>` +
+    `<div class="prueflinie" id="loesz" hidden><button class="btn loesknopf" id="loesk">Lösung zeigen</button></div>` +
+    `<div class="loesung" id="loes"><b>Lösung:</b><br>${T[a.typ].text(a)}</div>`;
+  d.querySelectorAll('canvas[data-icon]').forEach(icon);
+  if (T[a.typ].init) T[a.typ].init(a, d);
+  d.addEventListener('change', e => { if (e.target.classList.contains('w')) { e.target.classList.remove('falsch'); } d.querySelectorAll('label.opt.falsch').forEach(l => l.classList.remove('falsch')); $('#rueck').textContent = ''; });
+  d.addEventListener('input', e => { if (e.target.classList.contains('zahlfeld')) e.target.classList.remove('falsch'); });
+  $('#pruef').addEventListener('click', () => pruefe(i));
+  $('#loesk').addEventListener('click', () => { z.l = true; z.g = true; sichern(); zeige(i); });
+  if (z.h || z.f) $('#tipp').classList.add('offen');
+  if (z.f >= 3 && !z.g) $('#loesz').hidden = false;
+  if (z.g) { T[a.typ].fuellen(a, d); fertig(i); }
+  leiste(i);
+  window.scrollTo({ top: Math.max(0, $('#arbeit').offsetTop - 6), behavior: 'smooth' });
+}
+function marke(i) { const f = farbe(i); return f ? `<span class="marke ${f}">${f === 'gruen' ? '● ohne Hilfe' : f === 'gelb' ? '● mit Hilfe' : '● Lösung angesehen'}</span>` : ''; }
+function fertig(i) {
+  const d = $('#aufgabe'), z = st(i);
+  d.querySelectorAll('input, select, button.bwkarte').forEach(x => x.disabled = true); d.classList.add('zu');
+  $('#pruef').hidden = true; $('#loesz').hidden = true;
+  $('#rueck').className = 'rueck ' + (z.l ? 'nein' : 'ok'); $('#rueck').innerHTML = (z.l ? 'Hier ist die Lösung. Schau sie dir genau an!' : '✓ Richtig!') + marke(i);
+  if (z.l) $('#loes').classList.add('offen');
+}
+function pruefe(i) {
+  const a = A[i], d = $('#aufgabe'), z = st(i), r = T[a.typ].pruefen(a, d), m = $('#rueck');
+  if (typeof r === 'string') { m.className = 'rueck leer'; m.textContent = r; return; }
+  if (r) { z.g = true; sichern(); d.classList.add('richtig'); fertig(i); punkteLeiste(i); leiste(i); return; }
+  z.f++; z.h = true; sichern();
+  m.className = 'rueck nein'; m.textContent = z.f >= 3 ? '✗ Noch nicht richtig. Du kannst dir jetzt die Lösung ansehen.' : '✗ Noch nicht richtig. Lies den Tipp und versuche es noch einmal.';
+  $('#tipp').classList.add('offen');
+  if (z.f >= 3) $('#loesz').hidden = false;
+}
+function leiste(i) {
+  const z = st(i); $('#zurueck').disabled = i === 0;
+  const w = $('#weiter'); w.disabled = !z.g; w.classList.toggle('gruen', z.g);
+  w.textContent = i === A.length - 1 ? 'Abschluss ▶' : 'Weiter ▶';
+  $('#stand').textContent = A.filter((a, k) => Z.s[k] && Z.s[k].g).length + ' von ' + A.length + ' erledigt';
+}
+function bilanz() { const c = { gruen: 0, gelb: 0, rot: 0 }; A.forEach((a, k) => { const f = farbe(k); if (f) c[f]++; }); return c; }
+function zeigeEnde() {
+  $('#arbeit').hidden = true; $('#leiste').hidden = true; $('#start').hidden = true; $('#ende').hidden = false;
+  const c = bilanz(), offen = A.length - c.gruen - c.gelb - c.rot;
+  $('#bilanz').innerHTML = `<span style="background:#e3f3e8;color:#2f7d4a">● ${c.gruen} ohne Hilfe</span><span style="background:#fbf0cf;color:#8a6a07">● ${c.gelb} mit Hilfe</span><span style="background:#fbe3e3;color:#9a0000">● ${c.rot} Lösung angesehen</span>` + (offen ? `<span style="background:#eef1f3;color:#405564">${offen} noch offen</span>` : '');
+  $('#endetext').textContent = offen ? 'Du hast noch nicht alle Aufgaben bearbeitet. Über die Startseite kommst du zu jedem Teil.' :
+    c.rot + c.gelb === 0 ? 'Super – alles ohne Hilfe! Du bist bestens auf die LK vorbereitet.' : 'Geschafft! Wiederhole vor der LK besonders die gelben und roten Aufgaben.';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function zeigeStart() {
+  $('#arbeit').hidden = true; $('#leiste').hidden = true; $('#ende').hidden = true; $('#start').hidden = false;
+  const w = $('#teile'); w.innerHTML = '';
+  TEILE.forEach(t => { const ids = A.map((a, k) => k).filter(k => A[k].teil === t[0]), g = ids.filter(k => Z.s[k] && Z.s[k].g).length;
+    const b = document.createElement('button'); b.className = 'teilknopf' + (g === ids.length ? ' fertig' : '');
+    b.innerHTML = `<span class="nrk">${t[1] === '★' ? '★' : t[1]}</span><span><b>${t[2]}</b><small>${g} von ${ids.length} erledigt</small></span>`;
+    b.addEventListener('click', () => { const k = ersteOffeneImTeil(t[0]); zeige(k >= 0 ? k : ids[0]); }); w.appendChild(b); });
+  const e = ersteOffene(), g = A.filter((a, k) => Z.s[k] && Z.s[k].g).length;
+  $('#los').textContent = g === 0 ? 'Los geht’s mit 2.1, Aufgabe 1 ▶' : e < 0 ? 'Zur Auswertung ▶' : 'Weiterarbeiten: ' + (teilVon(e)[1] === '★' ? '★' : teilVon(e)[1]) + ', Aufgabe ' + nrImTeil(e) + ' ▶';
+  $('#los').onclick = () => e < 0 ? zeigeEnde() : zeige(e);
+  $('#neu').hidden = g === 0;
+}
+$('#zurueck').addEventListener('click', () => { if (Z.i > 0) zeige(Z.i - 1); });
+$('#weiter').addEventListener('click', () => { if (!st(Z.i).g) return; if (Z.i >= A.length - 1) zeigeEnde(); else zeige(Z.i + 1); });
+$('#zurStart').addEventListener('click', zeigeStart);
+$('#zurStart2').addEventListener('click', zeigeStart);
+$('#neu').addEventListener('click', () => { if (confirm('Übung wirklich neu beginnen? Deine Punkte gehen verloren.')) { Z = { s: {}, i: 0 }; sichern(); zeigeStart(); } });
+zeigeStart();
+
+</script>
+</body>
+</html>
